@@ -223,3 +223,5 @@ const MemberDropdown = forwardRef<HTMLInputElement, MultiMemberDropdownProps>(
 );
 
 export default MemberDropdown;
+
+MemberDropdown.displayName = 'MemberDropdown';

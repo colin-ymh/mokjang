@@ -44,3 +44,5 @@ export const LabelInput = forwardRef<HTMLInputElement, LabelInputProps>(
     );
   }
 );
+
+LabelInput.displayName = 'LabelInput';

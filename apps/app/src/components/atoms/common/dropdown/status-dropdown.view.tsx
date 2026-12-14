@@ -207,3 +207,5 @@ const StatusDropdownView = forwardRef<HTMLInputElement, DropdownViewProps>(
 );
 
 export default StatusDropdownView;
+
+StatusDropdownView.displayName = 'StatusDropdownView';

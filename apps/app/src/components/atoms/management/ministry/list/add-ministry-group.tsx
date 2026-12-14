@@ -80,3 +80,5 @@ const AddMinistryGroup = forwardRef<HTMLInputElement, AddMinistryGroupProps>(
 );
 
 export default AddMinistryGroup;
+
+AddMinistryGroup.displayName = 'AddMinistryGroup';

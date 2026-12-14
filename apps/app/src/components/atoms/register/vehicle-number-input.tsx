@@ -36,3 +36,5 @@ const VehicleNumberInput = forwardRef<
 );
 
 export default VehicleNumberInput;
+
+VehicleNumberInput.displayName = 'VehicleNumberInput';

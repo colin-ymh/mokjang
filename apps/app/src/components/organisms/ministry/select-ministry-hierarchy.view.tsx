@@ -177,3 +177,5 @@ const SelectMinistryHierarchyView = memo(
 );
 
 export default SelectMinistryHierarchyView;
+
+SelectMinistryHierarchyView.displayName = 'SelectMinistryHierarchyView';

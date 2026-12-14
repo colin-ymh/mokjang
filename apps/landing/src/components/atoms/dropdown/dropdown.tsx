@@ -102,9 +102,8 @@ const Dropdown = forwardRef<HTMLInputElement, DropdownProps>((props, ref) => {
   // ref
   const focusedIndexRef = useRef(focusedIndex);
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const inputRef =
-    (ref as RefObject<HTMLInputElement>) ||
-    useRef<HTMLInputElement | null>(null);
+  const fallbackInputRef = useRef<HTMLInputElement | null>(null);
+  const inputRef = (ref as RefObject<HTMLInputElement>) || fallbackInputRef;
 
   // 파생값
   const combinedItems = isCustom

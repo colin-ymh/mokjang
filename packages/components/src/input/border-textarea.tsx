@@ -209,3 +209,5 @@ export const BorderTextarea = forwardRef<
     );
   }
 );
+
+BorderTextarea.displayName = 'BorderTextarea';

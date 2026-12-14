@@ -9,6 +9,7 @@ const SlidePanel = styled.div<{
   size: number;
   $isPercentage: boolean;
 }>`
+  visibility: ${({ $isShow }) => ($isShow ? 'visible' : 'hidden')};
   position: fixed;
   background-color: ${WHITE};
   z-index: 50;

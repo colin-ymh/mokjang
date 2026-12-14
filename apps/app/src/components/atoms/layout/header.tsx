@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { MEDIA_MIN_WIDTH } from '@mokjang/constants';
 
 const Header = styled.div`
+  flex-shrink: 0;
   // 모바일
   @media (min-width: ${MEDIA_MIN_WIDTH.MOBILE}) {
     display: flex;

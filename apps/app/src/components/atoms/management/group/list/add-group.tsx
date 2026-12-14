@@ -64,3 +64,5 @@ const AddGroup = forwardRef<HTMLInputElement, AddGroupProps>(
 );
 
 export default AddGroup;
+
+AddGroup.displayName = 'AddGroup';

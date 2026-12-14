@@ -34,6 +34,7 @@ const SlidePanel = styled.div<{
   $isPercentage: boolean;
   $isAnimation: boolean;
 }>`
+  visibility: ${({ $isShow }) => ($isShow ? 'visible' : 'hidden')};
   position: fixed;
   background-color: ${WHITE};
   z-index: 50;
@@ -124,6 +125,8 @@ const ContentWrapper = styled.div`
 
 const HeaderLeftContainer = styled.div`
   display: flex;
+  flex: 1;
+  min-width: 0;
   flex-direction: row;
   align-items: center;
   gap: 20px;
@@ -145,6 +148,7 @@ const CancelContainer = styled.div`
 const HeaderTitle = styled.div`
   display: flex;
   flex: 1;
+  min-width: 0;
   flex-direction: column;
   gap: 5px;
 `;
@@ -278,11 +282,13 @@ const ScrollSlidePopup = ({
   const leftActions = (
     <HeaderLeftContainer>
       <HeaderTitle>
-        <MainText size={SIZE.EXTRA_LARGE} fontSize={22}>
+        <MainText size={SIZE.EXTRA_LARGE} fontSize={22} ellipsis>
           {headerTitle}
         </MainText>
         {headerDescription && (
-          <MainText color={GRAY.SEMI_DARK}>{headerDescription}</MainText>
+          <MainText color={GRAY.SEMI_DARK} ellipsis>
+            {headerDescription}
+          </MainText>
         )}
       </HeaderTitle>
 

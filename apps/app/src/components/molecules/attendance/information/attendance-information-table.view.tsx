@@ -6,6 +6,7 @@ import { RootState } from '../../../../redux/store';
 import {
   BLANK,
   GRAY,
+  MEDIA_MIN_WIDTH,
   GREEN,
   RED,
   WHITE,
@@ -42,7 +43,7 @@ const TableContainer = styled.div`
   width: 100%;
 
   /* 오버플로 시 스크롤 */
-  overflow-x: hidden;
+  overflow-x: auto;
   overflow-y: auto;
 
   display: flex;
@@ -52,6 +53,7 @@ const TableContainer = styled.div`
 // 3. 테이블은 width: 100% + table-layout: fixed
 const AttendanceTable = styled.table`
   width: 100%;
+  min-width: ${MEDIA_MIN_WIDTH.TABLET};
   table-layout: fixed;
   border-collapse: collapse;
   border-spacing: 0;

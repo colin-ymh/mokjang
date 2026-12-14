@@ -8,6 +8,7 @@ import {
   BLANK,
   DESTRUCTIVE,
   GRAY,
+  MEDIA_MIN_WIDTH,
   GREEN,
   WHITE,
   WORSHIP_ENROLLMENT,
@@ -55,7 +56,7 @@ const TableContainer = styled.div<{ height: number }>`
   height: ${({ height }) => `${height}px`};
 
   /* 오버플로 시 스크롤 */
-  overflow-x: hidden;
+  overflow-x: auto;
   overflow-y: auto;
 
   display: flex;
@@ -65,6 +66,7 @@ const TableContainer = styled.div<{ height: number }>`
 // 3. 테이블은 width: 100% + table-layout: fixed
 const AttendanceTable = styled.table`
   width: 100%;
+  min-width: ${MEDIA_MIN_WIDTH.TABLET};
   table-layout: fixed;
   border-collapse: collapse;
   border-spacing: 0;

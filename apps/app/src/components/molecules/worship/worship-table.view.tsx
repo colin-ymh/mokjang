@@ -6,6 +6,7 @@ import { RootState } from '../../../redux/store';
 import {
   DAY,
   GRAY,
+  MEDIA_MIN_WIDTH,
   MAIN,
   REPEAT_PERIOD,
   SIZE,
@@ -38,6 +39,7 @@ const TableContainer = styled.div<{ height: number }>`
 // 3. 테이블은 width: 100% + table-layout: fixed
 const WorshipTable = styled.table`
   width: 100%;
+  min-width: ${MEDIA_MIN_WIDTH.TABLET};
   table-layout: fixed;
   border-collapse: collapse;
   border-spacing: 0;

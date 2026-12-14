@@ -163,3 +163,5 @@ const SelectGroupHierarchyView = memo(
 );
 
 export default SelectGroupHierarchyView;
+
+SelectGroupHierarchyView.displayName = 'SelectGroupHierarchyView';

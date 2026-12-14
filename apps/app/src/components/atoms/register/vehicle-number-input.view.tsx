@@ -118,3 +118,5 @@ const VehicleNumberInputView = forwardRef<
 });
 
 export default VehicleNumberInputView;
+
+VehicleNumberInputView.displayName = 'VehicleNumberInputView';

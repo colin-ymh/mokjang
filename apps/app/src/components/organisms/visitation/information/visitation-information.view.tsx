@@ -70,6 +70,8 @@ const MemberList = styled.div`
 
 const PeriodContainer = styled.div`
   display: flex;
+  flex: 1;
+  min-width: 0;
   flex-direction: row;
   align-items: center;
   gap: 10px;
@@ -134,7 +136,7 @@ const VisitationInformationView = ({
           </TitleContainer>
           {/* 일자 */}
           <PeriodContainer>
-            <MainText>
+            <MainText whiteSpace="normal">
               {getTranslatedStartEndDateTime(
                 locale,
                 targetVisitation.startDate,

@@ -44,3 +44,5 @@ export const LabelTextarea = forwardRef<
     </LabelTextareaContainer>
   );
 });
+
+LabelTextarea.displayName = 'LabelTextarea';

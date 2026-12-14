@@ -88,3 +88,5 @@ export const MainInput = forwardRef<HTMLInputElement, InputProps>(
     );
   }
 );
+
+MainInput.displayName = 'MainInput';

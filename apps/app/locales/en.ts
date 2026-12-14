@@ -1,4 +1,6 @@
 export default {
+  'error.loginFailed':
+    'Unable to sign in. Check your details and server connection, then try again.',
   none: 'None',
   null: '',
   type: 'Type',

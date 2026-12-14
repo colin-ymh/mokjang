@@ -70,3 +70,5 @@ const BottomSheetView = forwardRef<HTMLDivElement, Props>(
 );
 
 export default BottomSheetView;
+
+BottomSheetView.displayName = 'BottomSheetView';

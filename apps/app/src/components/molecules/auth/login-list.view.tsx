@@ -4,7 +4,7 @@ import styled from 'styled-components';
 import { AUTH } from '../../../api/auth/auth.api';
 
 import { MainText } from '@mokjang/components';
-import { BLACK, GRAY } from '@mokjang/constants';
+import { BLACK, DESTRUCTIVE, GRAY } from '@mokjang/constants';
 import { SIZE } from '@mokjang/constants';
 import { LabelInput } from '@mokjang/components';
 import { Button } from '@mokjang/components';
@@ -47,6 +47,8 @@ const OAuthItem = styled.div`
 `;
 
 type LoginListViewProps = {
+  errorMessage: string;
+  isLoading: boolean;
   name: string;
   phone: string;
   onChangeName: (event: ChangeEvent<HTMLInputElement>) => void;
@@ -55,6 +57,8 @@ type LoginListViewProps = {
 };
 
 const LoginListView = ({
+  errorMessage,
+  isLoading,
   name,
   phone,
   onChangeName,
@@ -76,7 +80,17 @@ const LoginListView = ({
         <LabelInput label={'이름'} value={name} onChange={onChangeName} />
         <LabelInput label={'전화번호'} value={phone} onChange={onChangePhone} />
       </InputContainer>
-      <Button text={'로그인'} onClick={() => onClickItem()} height={40} />
+      {errorMessage && (
+        <div role="alert">
+          <MainText color={DESTRUCTIVE.DEFAULT}>{errorMessage}</MainText>
+        </div>
+      )}
+      <Button
+        text={'로그인'}
+        onClick={() => onClickItem()}
+        height={40}
+        disabled={isLoading || !name.trim() || !phone.trim()}
+      />
 
       <OAuthItem onClick={() => onClickItem(AUTH.NAVER)}>
         <MainText color={BLACK}>{'네이버'}</MainText>

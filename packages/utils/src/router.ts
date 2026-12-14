@@ -12,14 +12,17 @@ export const usePageRouter = () => {
     return Object.values(LOCALE).includes(path as LOCALE);
   };
 
+  const getRoute = (route: string) => {
+    const path = route.replace(/^\/+/, '');
+    return getIsLocale(basePath) ? `/${basePath}/${path}` : `/${path}`;
+  };
+
   const push = (route: string) => {
-    router.push(getIsLocale(basePath) ? `/${basePath}/${route}` : `/${route}`);
+    router.push(getRoute(route));
   };
 
   const replace = (route: string) => {
-    router.replace(
-      getIsLocale(basePath) ? `/${basePath}/${route}` : `/${route}`
-    );
+    router.replace(getRoute(route));
   };
 
   return { push, replace };

@@ -20,6 +20,9 @@ const InformationContainer = styled.div`
 const ContentContainer = styled.div`
   display: flex;
   flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 `;
 
 type MemberInformationProps = {

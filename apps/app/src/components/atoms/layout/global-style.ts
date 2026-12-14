@@ -1,14 +1,15 @@
 import { createGlobalStyle } from 'styled-components';
+import { WHITE } from '@mokjang/constants';
 
 const GlobalStyle = createGlobalStyle`
     html,
     body {
         margin: 0;
         height: 100%;
-        background-color: white;
+        background-color: ${WHITE};
         min-width: 320px;
         font-family: 'Pretendard', sans-serif;
-        touch-action: none;
+        touch-action: manipulation;
         overscroll-behavior: none;
 
         -webkit-tap-highlight-color: transparent;

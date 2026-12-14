@@ -4,6 +4,7 @@ import React from 'react';
 import styled from 'styled-components';
 import { useMainSideBarItems } from '../../../../../hooks/layout/side-bar-items';
 import SideButton from '../../../../atoms/layout/side/side-button';
+import { useIsMobile } from '../../../../../hooks/window/window';
 
 const ButtonContainer = styled.div`
   display: flex;
@@ -18,21 +19,12 @@ type SideBarViewProps = {};
 
 const MainSideButtonList = ({}: SideBarViewProps) => {
   const buttonList = useMainSideBarItems();
+  const isMobile = useIsMobile();
 
   return (
     <ButtonContainer>
       {buttonList
-        .filter((button) => {
-          if (typeof window === 'undefined') return true; // SSR 대비
-
-          const isMobile = window.innerWidth < 1024;
-
-          if (isMobile) {
-            return button?.isMobile === true;
-          }
-
-          return true;
-        })
+        .filter((button) => !isMobile || button.isMobile === true)
         .map((button) => (
           <SideButton key={button.id} {...button} />
         ))}

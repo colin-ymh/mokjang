@@ -4,18 +4,16 @@ import { useRouter } from 'next/navigation';
 import { AUTH, AuthApi } from '../../../api/auth/auth.api';
 import LoginListView from './login-list.view';
 import { getFormattedName, getFormattedPhone } from '@mokjang/utils';
+import { useI18n } from '../../../../locales/client';
 
 const LoginList = () => {
   const nextRouter = useRouter();
   const authApi = new AuthApi(false);
-  const [thrownError, setThrownError] = useState<Error | null>(null);
+  const t = useI18n();
+  const [errorMessage, setErrorMessage] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const [name, setName] = useState<string>('');
   const [phone, setPhone] = useState<string>('');
-
-  // 렌더링 시점(컴포넌트 return)에서 조건부로 에러 발생
-  if (thrownError) {
-    throw thrownError;
-  }
 
   const onChangeName = (event: ChangeEvent<HTMLInputElement>) => {
     const newName = getFormattedName(event.target.value);
@@ -35,18 +33,16 @@ const LoginList = () => {
     }
 
     // 테스트용 로그인
+    if (isLoading || !name.trim() || !phone.trim()) return;
+    setIsLoading(true);
+    setErrorMessage('');
     try {
-      await authApi
-        .getTestAuth({
-          provider: name,
-          providerId: phone,
-        })
-        .then((response) => {
-          // 로그인 성공 이후, 페이지 새로고침
-          window.location.href = '/login';
-        });
-    } catch (error) {
-      // setThrownError(error instanceof Error ? error : new Error(String(error)));
+      await authApi.getTestAuth({ provider: name, providerId: phone });
+      window.location.href = '/login';
+    } catch {
+      setErrorMessage(t('error.loginFailed'));
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -66,9 +62,11 @@ const LoginList = () => {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [name, phone]);
+  }, [name, phone, isLoading]);
 
   const props = {
+    errorMessage,
+    isLoading,
     name,
     phone,
     onChangeName,

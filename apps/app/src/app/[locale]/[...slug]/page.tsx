@@ -36,6 +36,9 @@ const App = () => {
 
   const { churchId } = useSelector((state: RootState) => state.church);
   const { initialized, user } = useSelector((state: RootState) => state.user);
+  const targetWorshipId = useSelector(
+    (state: RootState) => state.targetWorship.targetWorship.id
+  );
 
   // ✅ 단일 useEffect로 기본 경로 유도
   useEffect(() => {
@@ -58,6 +61,8 @@ const App = () => {
           targetPath = `/main/${MAIN_HEADER_ID.VISITATION}/${VISITATION_CONTENT_ID.ALL}`;
         } else if (headerId === MAIN_HEADER_ID.TASK) {
           targetPath = `/main/${MAIN_HEADER_ID.TASK}/${TASK_CONTENT_ID.ALL}`;
+        } else if (headerId === MAIN_HEADER_ID.ATTENDANCE && !targetWorshipId) {
+          targetPath = `/main/${MAIN_HEADER_ID.WORSHIP}`;
         }
       }
     } else if (sideId === SIDE_ID.MANAGEMENT) {
@@ -76,6 +81,7 @@ const App = () => {
     initialized,
     user?.id,
     churchId,
+    targetWorshipId,
     sideId,
     headerId,
     contentId,
@@ -95,6 +101,13 @@ const App = () => {
 
   if (!initialized) return null; // 필요시 로딩 UI로 대체
   if (!user?.id || !churchId) return null;
+  if (
+    sideId === SIDE_ID.MAIN &&
+    headerId === MAIN_HEADER_ID.ATTENDANCE &&
+    !targetWorshipId
+  ) {
+    return null;
+  }
 
   return <MainLayout side={side} header={header} content={content} />;
 };

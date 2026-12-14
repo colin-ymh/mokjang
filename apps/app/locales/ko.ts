@@ -1,4 +1,6 @@
 export default {
+  'error.loginFailed':
+    '로그인하지 못했습니다. 입력 정보와 서버 연결을 확인한 뒤 다시 시도해주세요.',
   none: '없음',
   null: '',
   type: '종류',

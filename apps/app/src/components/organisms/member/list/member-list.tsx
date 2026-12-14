@@ -248,10 +248,11 @@ const MemberList = ({ isNewMember }: MemberListProps) => {
               : profileImage === undefined
                 ? BLANK
                 : undefined,
-            birth:
-              getDateStringFromDate(
-                getDateFromDateString(updatedMember.birth)
-              ) || undefined,
+            birth: updatedMember.birth
+              ? getDateStringFromDate(
+                  getDateFromDateString(updatedMember.birth)
+                ) || undefined
+              : undefined,
             isLunar: updatedMember.isLunar,
             isLeafMonth: updatedMember.isLeafMonth,
             gender: updatedMember.gender || undefined,
@@ -259,10 +260,11 @@ const MemberList = ({ isNewMember }: MemberListProps) => {
             school: updatedMember.school || undefined,
             address: updatedMember.address || undefined,
             detailAddress: updatedMember.detailAddress || undefined,
-            registeredAt:
-              getDateStringFromDate(
-                getDateFromDateString(updatedMember.registeredAt)
-              ) || undefined,
+            registeredAt: updatedMember.registeredAt
+              ? getDateStringFromDate(
+                  getDateFromDateString(updatedMember.registeredAt)
+                ) || undefined
+              : undefined,
             baptism: updatedMember.baptism || undefined,
             marriage:
               updatedMember.marriage !== CONCEALED

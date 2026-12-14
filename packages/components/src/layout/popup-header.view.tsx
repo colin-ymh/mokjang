@@ -25,6 +25,7 @@ const HeaderContainer = styled.header<{
 const HeaderTitle = styled.div`
   display: flex;
   flex: 1;
+  min-width: 0;
   flex-direction: column;
   gap: 5px;
   padding-left: 20px;
@@ -37,7 +38,7 @@ const HeaderTitle = styled.div`
 // 오른쪽 영역: 항상 flex container
 const HeaderRight = styled.div`
   display: flex;
-  flex: 1;
+  flex: 0 0 auto;
   padding-right: 10px;
   justify-content: flex-end;
   align-items: center;
@@ -82,7 +83,7 @@ export const PopupHeaderView = ({
     >
       {headerLeft || (
         <HeaderTitle>
-          <MainText size={SIZE.EXTRA_LARGE} fontSize={20}>
+          <MainText size={SIZE.EXTRA_LARGE} fontSize={20} ellipsis>
             {headerTitle}
           </MainText>
           {headerDescription && (

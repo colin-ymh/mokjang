@@ -198,3 +198,5 @@ export const BorderInput = forwardRef<HTMLInputElement, BorderInputProps>(
     );
   }
 );
+
+BorderInput.displayName = 'BorderInput';

@@ -69,3 +69,5 @@ export const ToastPopupView = forwardRef<HTMLDivElement, ToastPopupViewProps>(
     );
   }
 );
+
+ToastPopupView.displayName = 'ToastPopupView';

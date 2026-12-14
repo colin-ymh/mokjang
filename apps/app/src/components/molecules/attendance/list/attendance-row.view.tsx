@@ -48,6 +48,8 @@ const HeaderContainer = styled.div`
   display: flex;
   flex-direction: row;
   width: 100%;
+  flex-wrap: wrap;
+  gap: 10px;
   justify-content: space-between;
 `;
 
@@ -59,12 +61,14 @@ const LeftContainer = styled.div`
 
 const RightContainer = styled.div`
   display: flex;
+  flex-wrap: wrap;
   flex-direction: row;
   gap: 10px;
   position: relative;
 `;
 
 const DataContainer = styled.div<{ $isShown: boolean }>`
+  flex-wrap: wrap;
   display: ${({ $isShown }) => ($isShown ? 'flex' : 'none')};
   flex-direction: row;
   gap: 10px;
@@ -75,6 +79,7 @@ const BoxContainer = styled.div`
   flex-direction: column;
   gap: 5px;
   flex: 1;
+  min-width: 120px;
   padding: 15px;
   border: 1px solid ${GRAY.LIGHT};
   border-radius: 10px;

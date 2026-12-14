@@ -43,6 +43,8 @@ const WrappedPagePopupContainer = styled.div<{
   /* ✅ 폭: 최소px ~ 퍼센트vw ~ 최대 100vw */
   width: ${({ $widthPercentage, $minWidth = 0 }) =>
     `clamp(${$minWidth}px, ${$widthPercentage}vw, 100vw)`};
+  max-width: 100vw;
+  box-sizing: border-box;
 
   /* 나머지 스타일 */
   display: flex;

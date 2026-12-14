@@ -14,6 +14,7 @@ import {
   CURSOR,
   GRAY,
   GREEN,
+  MEDIA_MIN_WIDTH,
   RED,
   SIZE,
   WHITE,
@@ -32,14 +33,22 @@ const AttendanceInformationContainer = styled.div`
 
 const TitleContainer = styled.div`
   display: flex;
-  padding: 0 40px;
+  padding: 0 20px;
+
+  @media (min-width: ${MEDIA_MIN_WIDTH.DESKTOP}) {
+    padding: 0 40px;
+  }
 `;
 
 const ContentContainer = styled.div`
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 0 40px;
+  padding: 0 20px;
+
+  @media (min-width: ${MEDIA_MIN_WIDTH.DESKTOP}) {
+    padding: 0 40px;
+  }
   gap: 20px;
 `;
 
@@ -47,6 +56,8 @@ const RowContainer = styled.div`
   display: flex;
   flex-direction: row;
   width: 100%;
+  flex-wrap: wrap;
+  gap: 10px;
   justify-content: space-between;
 `;
 
@@ -59,12 +70,16 @@ const LabelContainer = styled.div`
 
 const BoxContainer = styled.div`
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   justify-content: space-between;
   gap: 20px;
   padding: 20px;
   border-radius: 10px;
   border: 1px solid ${GRAY.LIGHT};
+
+  @media (min-width: ${MEDIA_MIN_WIDTH.DESKTOP}) {
+    flex-direction: row;
+  }
 `;
 
 const GroupContainer = styled.div`
@@ -145,7 +160,7 @@ const AttendanceInformation = ({
     <>
       <AttendanceInformationContainer>
         <TitleContainer>
-          <MainText size={SIZE.EXTRA_LARGE} fontSize={22}>
+          <MainText size={SIZE.EXTRA_LARGE} fontSize={22} whiteSpace="normal">
             {`${targetWorshipSessionWorship.title} ${t_title('attendanceInformation')} (${getDateStringFromDate(getDateFromDateString(targetWorshipSession.sessionDate))})`}
           </MainText>
         </TitleContainer>
