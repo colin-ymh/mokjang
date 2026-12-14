@@ -1,22 +1,10 @@
-Plan the implementation for: $ARGUMENTS
+# 기능 계획
 
-Follow the Explore → Plan workflow before writing code.
+대상: $ARGUMENTS
 
-Instructions:
+1. `AGENTS.md`와 해당 범위의 기존 구현·문서부터 확인한다. 기획은 `product-agent.md`, UX는 `uiux-agent.md`를 필요할 때만 참고한다.
+2. 사용자 문제, 이번 범위와 제외 범위, 화면 간 흐름, 성공 기준을 정한다. 이미 합의한 내용을 반복 질문하지 않는다.
+3. 관련 워크스페이스·파일과 구현 순서, 데이터·권한·회귀 위험을 정리한다. 확인된 사실과 가정을 구분한다.
+4. 계획만 요청받았으면 구현하지 않는다. 구현까지 요청받았으면 실질적인 미확정 사항이 없는 한 계속 진행한다.
 
-1. Read `CLAUDE.md` first to understand the monorepo layout, conventions, and constraints.
-2. Identify the user goal, current scope, and constraints.
-3. Find the most relevant files: which workspace (`apps/app`, `apps/landing`, or a shared `packages/*`), routes (`apps/app/src/app/[locale]/...`), API routes (`apps/app/src/app/api/**/route.ts`), components (atomic design, lowercase kebab folders), redux slices (`apps/app/src/redux/reducers`), models/constants/utils packages.
-4. Do not implement yet. Stay in planning mode.
-5. Produce a practical implementation plan that the main session can approve or revise.
-
-Output format:
-
-- Request summary
-- Goal
-- In-scope / out-of-scope
-- Affected workspace(s) and why
-- Relevant files and why
-- Proposed implementation steps
-- Risks or open questions
-- Success criteria
+계획은 목적 → 범위 → 사용자 흐름 → 관련 파일 → 작업 순서 → 검증 → 미확인 사항 순서로 짧게 작성한다. 간단한 수정은 별도 계획 문서를 만들지 않는다. 지속되는 멀티스텝 작업만 저장소 문서에 결정·진행 상태·다음 단계를 남긴다.

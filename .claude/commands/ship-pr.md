@@ -1,56 +1,13 @@
-Ship the current branch as a pull request.
+# 커밋·푸시·PR
 
-Goal:
-Prepare a safe commit and PR flow for the current branch.
-Do not skip validation steps.
+이 절차는 사용자가 요청한 범위까지 실행한다. 커밋 준비·코드 검토 요청만으로 원격 변경을 수행하지 않는다. 명시적인 커밋·푸시·PR 요청은 해당 동작의 승인으로 해석해 반복 확인하지 않는다.
 
-Instructions:
+1. `AGENTS.md`, 브랜치, 상태, staged/unstaged diff와 새 파일을 확인한다. 관련 사용자 변경을 임의로 덮어쓰거나 포함하지 않는다.
+2. `main`/`master`에서는 작업 브랜치를 사용한다. 관련 변경이 없으면 커밋하지 않는다.
+3. 루트 `npm run typecheck`, `npm run lint`를 실행한다. 실패하면 커밋·푸시·PR 생성을 중단하고 원인을 보고한다. 유효한 기존 검사 결과는 재사용한다.
+4. `qa-agent.md` 기준으로 변경에 필요한 항목만 검토한다. 필수 결함을 해결하고 커밋 메시지를 정한다.
+5. 관련 경로만 stage한 뒤 요청된 범위까지 커밋·푸시·PR을 수행한다. force push·merge·배포·브랜치 삭제는 별도 요청 없이 실행하지 않는다.
+6. `gh pr create`의 여러 줄 본문은 임시 파일과 `--body-file`로 전달한다. 문제·최종 동작·검증·남은 위험을 적는다.
+7. 외부 작업 실패 시 실제 원격 상태부터 확인하고 재시도해 중복 커밋·PR을 피한다.
 
-1. Review the current branch, git status, and git diff first.
-2. If the current branch is `main` or `master`, stop and report that shipping must happen from a feature branch.
-3. If there are no meaningful changes, stop and report that there is nothing to ship.
-4. Run the required quality gates before any commit (turbo monorepo, run from repo root):
-   - `npm run typecheck`
-   - `npm run lint`
-     (이 프로젝트에는 자동화된 테스트 러너가 없으므로 test 단계는 생략한다. 테스트가 추가되면 여기에 포함할 것.)
-5. If any quality gate fails, stop immediately and report:
-   - which command failed
-   - the important error summary
-   - what needs to be fixed before shipping
-6. Summarize the current changes:
-   - changed files
-   - change summary
-   - QA / regression review
-   - risks or items needing confirmation
-7. Suggest 3 commit message options in a consistent project style.
-8. Choose the best commit message unless the user has already provided one.
-9. Stage changes and create a commit.
-10. Push the current branch to origin.
-11. Create a pull request with `gh pr create`.
-12. Return the final shipping summary.
-
-Pull request body should include:
-
-- Summary
-- What changed
-- Validation
-- Risks / follow-up
-
-Validation rules:
-
-- Do not commit if typecheck or lint failed.
-- Do not push directly to `main` or `master`.
-- Do not create a PR without first reviewing the diff.
-- Keep the PR title aligned with the selected commit message.
-
-Output format:
-
-- Branch name
-- Changed files
-- Change summary
-- QA / regression review
-- Risks or items needing confirmation
-- Selected commit message
-- PR title
-- PR summary
-- Final result
+결과는 `AGENTS.md`의 4개 보고 항목을 사용하고 관련 커밋·PR 링크, 검증 결과, 미완료 항목을 포함한다.

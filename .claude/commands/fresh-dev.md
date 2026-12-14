@@ -1,13 +1,11 @@
-# fresh-dev
+# 개발 환경 복구
 
-모든 캐시와 의존성을 완전히 초기화하고 개발 서버를 시작합니다. (turbo 모노레포)
+`AGENTS.md`를 따른다. 현재 오류·브랜치·작업 상태와 관련 서버를 먼저 확인한다. 일반 서버 시작 요청에 전체 초기화를 적용하지 않는다.
 
-다음 순서로 실행하세요:
+1. 오류가 발생한 워크스페이스와 의존성·캐시 문제를 좁혀 확인한다. 최소한의 재시작·설치로 해결 가능한지 판단한다.
+2. 캐시나 `node_modules` 삭제가 필요하면 정확한 대상·영향을 설명하고 확인받는다. 루트를 확인한 뒤 승인된 대상만 삭제한다. `.env*`, 소스, 잠금 파일, `.git`은 보존한다.
+3. 필요할 때만 루트 `npm install`을 실행한다. npm 전역 캐시 정리는 실제 캐시 손상 근거가 있을 때만 수행한다.
+4. 배럴은 소스 구조가 변경된 경우에만 `npm run barrels`로 갱신한다. 생성 파일·잠금 파일 차이를 확인한다.
+5. `npm run dev:app`(3001), `npm run dev:landing` 또는 요청된 전체 `npm run dev`를 실행하고 실제 접속 결과를 확인한다.
 
-1. Next 빌드/터보 캐시 삭제: `rm -rf apps/*/.next .turbo apps/*/.turbo packages/*/.turbo`
-2. `node_modules` 삭제 (루트 + 워크스페이스): `rm -rf node_modules apps/*/node_modules packages/*/node_modules`
-3. npm 캐시 정리: `npm cache clean --force`
-4. 의존성 재설치: `npm install`
-5. 배럴 재생성: `npm run barrels`
-6. 개발 서버 시작: `npm run dev` (app + landing 병렬)
-   - app만: `npm run dev:app` / landing만: `npm run dev:landing`
+관련 없는 프로세스를 일괄 종료하지 않는다. 복구 결과·접속 주소·변경 파일·남은 오류를 보고하며 자동 커밋하지 않는다.
