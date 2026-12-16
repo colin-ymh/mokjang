@@ -1,4 +1,29 @@
 export default {
+  'mobileAttendance.chooseServiceIntro':
+    '출석을 확인하거나 입력할 예배를 선택하세요.',
+  'mobileAttendance.sortServices': '예배 정렬',
+  'mobileAttendance.sortByTitle': '제목순 정렬',
+  'mobileAttendance.sortByDay': '요일순 정렬',
+  'mobileAttendance.viewAttendance': '출석 현황 보기',
+  'mobileAttendance.noServices':
+    '등록된 예배가 없습니다. 예배를 추가해 주세요.',
+  'mobileAttendance.overviewFilters': '출석 현황 조회 조건',
+  'mobileAttendance.customDates': '기간 직접 설정',
+  'mobileAttendance.showStatistics': '통계 보기',
+  'mobileAttendance.hideStatistics': '통계 접기',
+  'mobileAttendance.refresh': '새로고침',
+  'mobileAttendance.memberRecords': '교인별 출석',
+  'mobileAttendance.memberCount': '전체 {count}명',
+  'mobileAttendance.sort': '정렬',
+  'mobileAttendance.groupOrder': '그룹순',
+  'mobileAttendance.rateOrder': '출석률순',
+  'mobileAttendance.sortDescending': '내림차순으로 변경',
+  'mobileAttendance.sortAscending': '오름차순으로 변경',
+  'mobileAttendance.attendanceRate': '선택 기간 출석률',
+  'mobileAttendance.viewRecords': '출석 기록 펼치기',
+  'mobileAttendance.noRecords': '선택한 기간에 입력된 출석 기록이 없습니다.',
+  'mobileAttendance.noMembers':
+    '선택한 예배와 그룹에 해당하는 교인이 없습니다. 조회 조건을 확인해 주세요.',
   'mobileAttendance.dateHint': '{day} 예배 날짜를 선택하세요.',
   'mobileAttendance.invalidDate': '{day} 예배 날짜를 선택해 주세요.',
   'mobileAttendance.sessionFailed':

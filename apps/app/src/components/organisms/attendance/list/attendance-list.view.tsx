@@ -4,12 +4,14 @@ import AttendanceTable, {
   AttendanceTableProps,
 } from '../../../molecules/attendance/list/attendance-table';
 import AttendanceRow from '../../../molecules/attendance/list/attendance-row';
-import { GRAY, WHITE } from '@mokjang/constants';
+import { GRAY, MEDIA_MAX_WIDTH, WHITE } from '@mokjang/constants';
 
 const AttendanceListContainer = styled.div`
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   overflow-y: auto;
   background-color: ${WHITE};
   padding: 20px;
@@ -27,6 +29,11 @@ const TableContainer = styled.div`
   border: 1px solid ${GRAY.LIGHT};
   border-radius: 10px;
   overflow: hidden;
+  @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
+    display: block;
+    border: 0;
+    border-radius: 0;
+  }
 `;
 
 type AttendanceListViewProps = {

@@ -173,6 +173,8 @@ const AttendanceList = ({}: AttendanceListProps) => {
   const props = {
     list: {
       loadWorshipEnrollments,
+      isLoading,
+      hasMore,
       isStatisticOpened,
       onClickStatisticChevron,
       onClickRefreshEnrollments,

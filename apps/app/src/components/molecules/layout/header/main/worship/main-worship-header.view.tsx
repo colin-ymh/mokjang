@@ -1,7 +1,14 @@
 import React from 'react';
 import styled from 'styled-components';
 
-import { GRAY, MAIN, MEDIA_MIN_WIDTH, SIZE, WHITE } from '@mokjang/constants';
+import {
+  GRAY,
+  MAIN,
+  MEDIA_MIN_WIDTH,
+  MEDIA_MAX_WIDTH,
+  SIZE,
+  WHITE,
+} from '@mokjang/constants';
 import { Button, CustomPopup, MainText, SvgIcon } from '@mokjang/components';
 import { useScopedI18n } from '../../../../../../../locales/client';
 import { MAIN_HEADER_ID } from '@/constants/layout/header';
@@ -13,8 +20,8 @@ const HeaderContainer = styled.div`
   flex-direction: column;
 
   @media (min-width: ${MEDIA_MIN_WIDTH.MOBILE}) {
-    height: 40px;
-    padding: 0 20px;
+    min-height: 72px;
+    padding: 0;
     justify-content: center;
   }
 
@@ -32,6 +39,18 @@ const HeaderTopContainer = styled.div`
   justify-content: space-between;
   align-items: center;
   padding: 20px 20px 0 20px;
+  @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
+    padding: 16px;
+    gap: 12px;
+    > button {
+      min-height: 44px;
+      max-width: 50%;
+      height: auto;
+    }
+    > button span {
+      white-space: normal;
+    }
+  }
 `;
 
 const TitleContainer = styled.div`

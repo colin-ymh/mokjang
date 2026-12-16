@@ -1,7 +1,13 @@
 import React from 'react';
 import styled from 'styled-components';
 
-import { CURSOR, GRAY, MEDIA_MIN_WIDTH, SIZE } from '@mokjang/constants';
+import {
+  CURSOR,
+  GRAY,
+  MEDIA_MIN_WIDTH,
+  MEDIA_MAX_WIDTH,
+  SIZE,
+} from '@mokjang/constants';
 import { Button, MainText, SvgIcon } from '@mokjang/components';
 
 import { useScopedI18n } from '../../../../../../../locales/client';
@@ -19,8 +25,8 @@ const HeaderContainer = styled.div`
   flex-direction: column;
 
   @media (min-width: ${MEDIA_MIN_WIDTH.MOBILE}) {
-    height: 40px;
-    padding: 0 20px;
+    min-height: 72px;
+    padding: 0;
     justify-content: center;
   }
 
@@ -38,6 +44,18 @@ const HeaderTopContainer = styled.div`
   justify-content: space-between;
   align-items: center;
   padding: 20px 20px 0 20px;
+  @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
+    padding: 16px;
+    gap: 12px;
+    > button {
+      min-height: 44px;
+      height: auto;
+      max-width: 50%;
+    }
+    > button span {
+      white-space: normal;
+    }
+  }
 `;
 
 const HeaderBottomContainer = styled.div`
@@ -57,6 +75,15 @@ const TitleContainer = styled.div`
   flex-direction: row;
   align-content: center;
   gap: 10px;
+  align-items: center;
+  min-width: 0;
+  @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
+    gap: 4px;
+    > span {
+      font-size: 20px;
+      white-space: normal;
+    }
+  }
 `;
 
 type MainAttendanceHeaderViewProps = {

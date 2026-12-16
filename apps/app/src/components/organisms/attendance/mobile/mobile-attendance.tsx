@@ -31,15 +31,11 @@ const Container = styled.section`
     line-height: 1.6;
   }
 `;
-const Setup = styled.form<{ $started: boolean }>`
+const Setup = styled.form`
   display: grid;
   gap: 16px;
   margin: 24px 0;
-  grid-template-columns: ${({ $started }) =>
-    $started ? 'minmax(0, 1fr) minmax(0, 1fr)' : 'minmax(0, 1fr)'};
-  > label:first-child {
-    grid-column: 1 / -1;
-  }
+  grid-template-columns: minmax(0, 1fr);
 `;
 const Field = styled.label`
   align-content: start;
@@ -59,6 +55,7 @@ const Field = styled.label`
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
+    max-width: 100%;
     min-height: 48px;
     border: 1px solid ${GRAY.LIGHT};
     border-radius: 10px;
@@ -67,6 +64,29 @@ const Field = styled.label`
     background: ${WHITE};
     font: inherit;
     font-size: 16px;
+  }
+  input[type='date'] {
+    appearance: none;
+    -webkit-appearance: none;
+    text-align: left;
+  }
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 48px;
+    padding-right: 36px;
+    background-image:
+      linear-gradient(45deg, transparent 50%, ${GRAY.DARK} 50%),
+      linear-gradient(135deg, ${GRAY.DARK} 50%, transparent 50%);
+    background-position:
+      calc(100% - 18px) center,
+      calc(100% - 13px) center;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+  }
+  input::-webkit-date-and-time-value {
+    min-width: 0;
+    text-align: left;
   }
   select:focus-visible,
   input:focus-visible {
@@ -171,15 +191,24 @@ export default function MobileAttendance() {
   const initialWorship = useSelector(
     (state: RootState) => state.targetWorshipSession.targetWorshipSessionWorship
   );
+  const initialSession = useSelector(
+    (state: RootState) => state.targetWorshipSession.targetWorshipSession
+  );
   const api = useMemo(() => new WorshipsApi(false), []);
   const [worships, setWorships] = useState<Worship[]>([]);
   const [optionsLoading, setOptionsLoading] = useState(true);
   const [optionsError, setOptionsError] = useState(false);
   const [optionsAttempt, setOptionsAttempt] = useState(0);
   const [worshipId, setWorshipId] = useState(initialWorship.id);
-  const [date, setDate] = useState(() =>
-    getLatestWorshipDate(initialWorship.worshipDay)
-  );
+  const [date, setDate] = useState(() => {
+    const selectedDate = initialSession.sessionDate?.slice(0, 10);
+    return initialSession.id &&
+      selectedDate &&
+      initialSession.worshipId === initialWorship.id &&
+      isWorshipSessionDate(selectedDate, initialWorship.worshipDay)
+      ? selectedDate
+      : getLatestWorshipDate(initialWorship.worshipDay);
+  });
   const [groupId, setGroupId] = useState<string>();
   const [started, setStarted] = useState(false);
   const roster = useMobileAttendance();
@@ -283,7 +312,6 @@ export default function MobileAttendance() {
       <h1>{t('title')}</h1>
       {!started && <p>{t('intro')}</p>}
       <Setup
-        $started={started}
         onSubmit={(event) => {
           event.preventDefault();
           if (canStart) openRoster();

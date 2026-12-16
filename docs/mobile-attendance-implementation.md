@@ -73,4 +73,4 @@ Penpot MCP 연결·읽기 검증 → 공통 디자인 반영 → 모바일 웹 U
 - `apps/app/locales/ko.ts`, `apps/app/locales/en.ts`: 출석 화면 번역.
 - `docs/mobile-release-checklist.md`, 이 문서 및 기존 디자인 정리 문서: 범위·디자인·검증 이력.
 
-커밋·푸시·배포는 수행하지 않았다. 추천 커밋 메시지: `feat: improve mobile attendance flow and group filtering`.
+이 구현은 이후 `9fbccdc5`로 운영 `main`에 반영하고 `app.ekkly.life`에 배포했다. 운영 iPhone 제보에 따른 후속 보완·새 모바일 목록/현황의 구현 및 미검증 사항은 [출석 모바일 화면 보완](./mobile-attendance-responsive-fix.md)을 따른다. 이전 검증을 웹 전체 마감 완료로 해석하지 않는다.

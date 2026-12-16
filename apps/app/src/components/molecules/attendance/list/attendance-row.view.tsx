@@ -14,6 +14,7 @@ import {
   GRAY,
   LOCALE,
   MAIN,
+  MEDIA_MAX_WIDTH,
   REPEAT_PERIOD,
   SIZE,
   WHITE,
@@ -36,11 +37,14 @@ import { usePathname } from 'next/navigation';
 
 import { Svg } from '@mokjang/assets';
 import { getWorshipAttendanceRateColor } from '@/utils/color';
+import { useIsMobile } from '@/hooks/window/window';
+import MobileAttendanceFilters from './mobile-attendance-filters';
 
 const AttendanceContainer = styled.div`
   display: flex;
   flex-direction: column;
   border-radius: 10px;
+  min-width: 0;
   gap: 20px;
 `;
 
@@ -83,6 +87,15 @@ const BoxContainer = styled.div`
   padding: 15px;
   border: 1px solid ${GRAY.LIGHT};
   border-radius: 10px;
+  @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
+    box-sizing: border-box;
+    min-width: 0;
+    flex-basis: calc(50% - 5px);
+    overflow-wrap: anywhere;
+    span {
+      white-space: normal;
+    }
+  }
 `;
 
 const GroupContainer = styled.div`
@@ -108,7 +121,7 @@ const Chevron = styled(Svg.ChevronDown)<{
   transition: transform 0.2s ease;
 `;
 
-type AttendanceViewProps = {
+export type AttendanceViewProps = {
   isGroupModalShown: boolean;
   isStatisticOpened: boolean;
   topLevelGroup: Group;
@@ -140,6 +153,7 @@ const AttendanceRow = ({
   onClickRefreshEnrollments,
 }: AttendanceViewProps) => {
   const t = useI18n();
+  const isMobile = useIsMobile();
   const t_button = useScopedI18n('button');
   const pathname = usePathname();
   const basePath = pathname.split('/')[1] as LOCALE;
@@ -171,89 +185,110 @@ const AttendanceRow = ({
   return (
     <>
       <AttendanceContainer>
-        <HeaderContainer>
-          <LeftContainer>
-            <Button
-              onClick={onClickRefreshEnrollments}
-              icon={
-                <SvgIcon
-                  cursor={CURSOR.POINTER}
-                  svg={Svg.ArrowPath}
-                  width={2}
-                  size={20}
-                  color={GRAY.DARK}
-                  bottom={0.1}
-                />
-              }
-              width={40}
-              height={40}
-              borderColor={GRAY.LIGHT}
-              backgroundColor={WHITE}
-            />
-            {/* 예배 설정 */}
-            <Dropdown
-              value={targetWorship.id}
-              items={worshipDropdownItems}
-              onChangeItem={onClickWorshipItem}
-              width={120}
-            />
-            {/* 그룹 범위 설정*/}
-            <FakeDropdownButton
-              title={
-                targetWorshipGroup.id === null
-                  ? t('none')
-                  : targetWorshipGroup.id === BLANK
-                    ? t('all')
-                    : targetWorshipGroup.name
-              }
-              isOpened={isGroupModalShown}
-              onClick={onClickOpenGroupModal}
-              width={120}
-            />
-          </LeftContainer>
-          <RightContainer>
-            {/* 시작 날짜 */}
-            <CustomDatePicker
-              selected={
-                worshipEnrollmentFilter.fromSessionDate
-                  ? getDateFromDateString(
-                      worshipEnrollmentFilter.fromSessionDate
-                    )
-                  : null
-              }
-              onChange={onChangeFromDate}
-              placeholderText={t('startDate')}
-              width={120}
-            />
+        {isMobile ? (
+          <MobileAttendanceFilters
+            {...{
+              isStatisticOpened,
+              isGroupModalShown,
+              worshipPeriod,
+              onClickOpenGroupModal,
+              onClickWorshipItem,
+              onChangeFromDate,
+              onChangeToDate,
+              onChangeWorshipPeriodDropdown,
+              onClickRefreshEnrollments,
+              onClickStatisticChevron,
+            }}
+          />
+        ) : (
+          <HeaderContainer>
+            <LeftContainer>
+              <Button
+                onClick={onClickRefreshEnrollments}
+                icon={
+                  <SvgIcon
+                    cursor={CURSOR.POINTER}
+                    svg={Svg.ArrowPath}
+                    width={2}
+                    size={20}
+                    color={GRAY.DARK}
+                    bottom={0.1}
+                  />
+                }
+                width={40}
+                height={40}
+                borderColor={GRAY.LIGHT}
+                backgroundColor={WHITE}
+              />
+              {/* 예배 설정 */}
+              <Dropdown
+                value={targetWorship.id}
+                items={worshipDropdownItems}
+                onChangeItem={onClickWorshipItem}
+                width={120}
+              />
+              {/* 그룹 범위 설정*/}
+              <FakeDropdownButton
+                title={
+                  targetWorshipGroup.id === null
+                    ? t('none')
+                    : targetWorshipGroup.id === BLANK
+                      ? t('all')
+                      : targetWorshipGroup.name
+                }
+                isOpened={isGroupModalShown}
+                onClick={onClickOpenGroupModal}
+                width={120}
+              />
+            </LeftContainer>
+            <RightContainer>
+              {/* 시작 날짜 */}
+              <CustomDatePicker
+                selected={
+                  worshipEnrollmentFilter.fromSessionDate
+                    ? getDateFromDateString(
+                        worshipEnrollmentFilter.fromSessionDate
+                      )
+                    : null
+                }
+                onChange={onChangeFromDate}
+                placeholderText={t('startDate')}
+                width={120}
+              />
 
-            {/* 종료 날짜 */}
-            <CustomDatePicker
-              selected={
-                worshipEnrollmentFilter.toSessionDate
-                  ? getDateFromDateString(worshipEnrollmentFilter.toSessionDate)
-                  : null
-              }
-              onChange={onChangeToDate}
-              placeholderText={t('endDate')}
-              width={120}
-            />
+              {/* 종료 날짜 */}
+              <CustomDatePicker
+                selected={
+                  worshipEnrollmentFilter.toSessionDate
+                    ? getDateFromDateString(
+                        worshipEnrollmentFilter.toSessionDate
+                      )
+                    : null
+                }
+                onChange={onChangeToDate}
+                placeholderText={t('endDate')}
+                width={120}
+              />
 
-            {/* 기간 드롭다운 */}
-            <Dropdown
-              value={worshipPeriod}
-              items={worshipPeriodDropdownItems}
-              onChangeItem={onChangeWorshipPeriodDropdown}
-              width={100}
-            />
-            <Button
-              icon={<Chevron $isOpened={isStatisticOpened} color={GRAY.DARK} />}
-              onClick={onClickStatisticChevron}
-              width={40}
-              backgroundColor={WHITE}
-              borderColor={GRAY.LIGHT}
-            />
-          </RightContainer>
-        </HeaderContainer>
+              {/* 기간 드롭다운 */}
+              <Dropdown
+                value={worshipPeriod}
+                items={worshipPeriodDropdownItems}
+                onChangeItem={onChangeWorshipPeriodDropdown}
+                width={100}
+              />
+              <Button
+                icon={
+                  <Chevron $isOpened={isStatisticOpened} color={GRAY.DARK} />
+                }
+                onClick={onClickStatisticChevron}
+                width={40}
+                backgroundColor={WHITE}
+                borderColor={GRAY.LIGHT}
+              />
+            </RightContainer>
+          </HeaderContainer>
+        )}
         <DataContainer $isShown={isStatisticOpened}>
           {/* 예배 정보 */}
           <BoxContainer>

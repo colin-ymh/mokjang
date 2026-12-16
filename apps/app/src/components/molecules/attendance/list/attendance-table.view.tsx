@@ -33,6 +33,8 @@ import { useScopedI18n } from '../../../../../locales/client';
 import { getWorshipAttendanceRateColor } from '../../../../utils/color';
 import WrappedPagePopup from '../../../atoms/common/popup/wrapped-page-popup';
 import CustomTooltip from '../../../atoms/common/tooltip/custom-tooltip';
+import { useIsMobile } from '@/hooks/window/window';
+import MobileAttendanceOverview from './mobile-attendance-overview';
 
 // 1. 컬럼별 PX 폭 (마지막 REMARKS만 auto 할 예정)
 const getColumnWidth = (id: string) => {
@@ -168,16 +170,26 @@ const Cancel = styled(Svg.Cancel)`
 `;
 
 type AttendanceTableProps = {
+  loadMore: () => Promise<void>;
+  isLoading: boolean;
+  hasMore: boolean;
   isSessionShown: boolean;
   isStatisticOpened: boolean;
   onClickSessionClose: () => void;
   worshipEnrollments: WorshipEnrollment[];
   scrollRef: MutableRefObject<HTMLDivElement | null>;
   onScroll: () => void;
-  onClickHeader: (id: WORSHIP_ENROLLMENT | string, isSession: boolean) => void;
+  onClickHeader: (
+    id: WORSHIP_ENROLLMENT | string,
+    isSession: boolean,
+    sessionDate?: Date
+  ) => void;
 };
 
 const AttendanceTableView = ({
+  loadMore,
+  isLoading,
+  hasMore,
   isSessionShown,
   isStatisticOpened,
   onClickSessionClose,
@@ -187,6 +199,7 @@ const AttendanceTableView = ({
   onClickHeader,
 }: AttendanceTableProps) => {
   const t_title = useScopedI18n('title');
+  const isMobile = useIsMobile();
 
   const { worshipEnrollmentFilter, checkStatuses } = useSelector(
     (state: RootState) => state.worshipEnrollmentFilter
@@ -285,66 +298,79 @@ const AttendanceTableView = ({
   return (
     <>
       {/* 컨테이너: 항상 가로 100%, 필요하면 스크롤 */}
-      <TableContainer
-        ref={scrollRef}
-        onScroll={onScroll}
-        height={isStatisticOpened ? height - 400 : height - 290}
-      >
-        <AttendanceTable>
-          <thead>
-            <tr>
-              {visibleColumns.map((item) => (
-                <TableHeader
-                  key={item.id}
-                  id={item.id}
-                  $isSession={item.isSession}
-                >
-                  {item.id !== BLANK && (
-                    <AttendanceTableHeader
-                      item={{
-                        ...item,
-                        id: item.id as WORSHIP_ENROLLMENT,
-                      }}
-                      onClick={onClickHeader}
-                      isCheckDone={
-                        item.date &&
-                        checkStatuses.find(
-                          (checkStatus) =>
-                            getDateStringFromDate(item.date as Date) ===
-                            getDateStringFromDate(
-                              getDateFromDateString(checkStatus.sessionDate)
-                            )
-                        )?.completeAttendanceCheck
-                      }
-                    />
-                  )}
-                </TableHeader>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {worshipEnrollments.map((enrollment) => (
-              <AttendanceTableRow key={enrollment.id}>
+      {isMobile ? (
+        <MobileAttendanceOverview
+          enrollments={worshipEnrollments}
+          loadMore={loadMore}
+          isLoading={isLoading}
+          hasMore={hasMore}
+          onSort={onClickHeader}
+          onOpenSession={(date) =>
+            onClickHeader(getDateStringFromDate(date), true, date)
+          }
+        />
+      ) : (
+        <TableContainer
+          ref={scrollRef}
+          onScroll={onScroll}
+          height={isStatisticOpened ? height - 400 : height - 290}
+        >
+          <AttendanceTable>
+            <thead>
+              <tr>
                 {visibleColumns.map((item) => (
-                  <TableData
+                  <TableHeader
                     key={item.id}
                     id={item.id}
                     $isSession={item.isSession}
                   >
-                    <ContentWrapper>
-                      {getAttendanceTableContent(
-                        item.id,
-                        enrollment,
-                        item?.date
-                      )}
-                    </ContentWrapper>
-                  </TableData>
+                    {item.id !== BLANK && (
+                      <AttendanceTableHeader
+                        item={{
+                          ...item,
+                          id: item.id as WORSHIP_ENROLLMENT,
+                        }}
+                        onClick={onClickHeader}
+                        isCheckDone={
+                          item.date &&
+                          checkStatuses.find(
+                            (checkStatus) =>
+                              getDateStringFromDate(item.date as Date) ===
+                              getDateStringFromDate(
+                                getDateFromDateString(checkStatus.sessionDate)
+                              )
+                          )?.completeAttendanceCheck
+                        }
+                      />
+                    )}
+                  </TableHeader>
                 ))}
-              </AttendanceTableRow>
-            ))}
-          </tbody>
-        </AttendanceTable>
-      </TableContainer>
+              </tr>
+            </thead>
+            <tbody>
+              {worshipEnrollments.map((enrollment) => (
+                <AttendanceTableRow key={enrollment.id}>
+                  {visibleColumns.map((item) => (
+                    <TableData
+                      key={item.id}
+                      id={item.id}
+                      $isSession={item.isSession}
+                    >
+                      <ContentWrapper>
+                        {getAttendanceTableContent(
+                          item.id,
+                          enrollment,
+                          item?.date
+                        )}
+                      </ContentWrapper>
+                    </TableData>
+                  ))}
+                </AttendanceTableRow>
+              ))}
+            </tbody>
+          </AttendanceTable>
+        </TableContainer>
+      )}
 
       {/* 회차 상세정보 팝업*/}
       <WrappedPagePopup

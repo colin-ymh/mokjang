@@ -10,6 +10,8 @@ const WorshipListContainer = styled.div`
   flex-direction: column;
   height: 100%;
   width: 100%;
+  min-width: 0;
+  min-height: 0;
   overflow-y: auto;
   background-color: ${WHITE};
 `;

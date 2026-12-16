@@ -4,6 +4,7 @@ import { AppDispatch, RootState } from '@/redux/store';
 import { ORDER_DIRECTION, WORSHIP_ENROLLMENT } from '@mokjang/constants';
 import {
   fetchWorshipSessionCheckStatus,
+  setWorshipEnrollmentFilter,
   setWorshipEnrollmentOrderBy,
   setWorshipEnrollmentOrderDirection,
 } from '@/redux/reducers/filter/worship-enrollment-filter-reducer';
@@ -16,9 +17,13 @@ import {
 import { DEFAULT_WORSHIP_SESSION } from '@mokjang/models';
 import { WorshipSessionsApi } from '@/api/worship/worship-sessions.api';
 import { getDateStringFromDate } from '@mokjang/utils';
+import { useIsMobile } from '@/hooks/window/window';
+import { fetchWorshipStatistic } from '@/redux/reducers/target/target-worship-reducer';
 
 export type AttendanceTableProps = {
   loadWorshipEnrollments: () => Promise<void>;
+  isLoading: boolean;
+  hasMore: boolean;
   isStatisticOpened: boolean;
   onClickStatisticChevron: () => void;
   onClickRefreshEnrollments: () => void;
@@ -26,9 +31,12 @@ export type AttendanceTableProps = {
 
 const AttendanceTable = ({
   loadWorshipEnrollments,
+  isLoading,
+  hasMore,
   isStatisticOpened,
 }: AttendanceTableProps) => {
   const dispatch = useDispatch<AppDispatch>();
+  const isMobile = useIsMobile();
 
   const worshipSessionsApi = new WorshipSessionsApi(false);
 
@@ -127,6 +135,11 @@ const AttendanceTable = ({
   const onClickSessionClose = () => {
     setIsSessionShown(false);
     dispatch(setTargetWorshipSession(DEFAULT_WORSHIP_SESSION));
+    if (isMobile) {
+      dispatch(setWorshipEnrollmentFilter({ ...worshipEnrollmentFilter }));
+      dispatch(fetchWorshipStatistic());
+      dispatch(fetchWorshipSessionCheckStatus());
+    }
   };
 
   // const fetchWorshipSessionCheckStatus = async () => {
@@ -166,6 +179,9 @@ const AttendanceTable = ({
   ]);
 
   const props = {
+    loadMore: loadWorshipEnrollments,
+    isLoading,
+    hasMore,
     isSessionShown,
     isStatisticOpened,
     onClickSessionClose,

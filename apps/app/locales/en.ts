@@ -1,4 +1,29 @@
 export default {
+  'mobileAttendance.chooseServiceIntro':
+    'Choose a service to view or take attendance.',
+  'mobileAttendance.sortServices': 'Sort services',
+  'mobileAttendance.sortByTitle': 'Sort by title',
+  'mobileAttendance.sortByDay': 'Sort by day',
+  'mobileAttendance.viewAttendance': 'View attendance',
+  'mobileAttendance.noServices':
+    'No services yet. Add a service to get started.',
+  'mobileAttendance.overviewFilters': 'Attendance filters',
+  'mobileAttendance.customDates': 'Set custom dates',
+  'mobileAttendance.showStatistics': 'Show statistics',
+  'mobileAttendance.hideStatistics': 'Hide statistics',
+  'mobileAttendance.refresh': 'Refresh',
+  'mobileAttendance.memberRecords': 'Member attendance',
+  'mobileAttendance.memberCount': '{count} people in total',
+  'mobileAttendance.sort': 'Sort',
+  'mobileAttendance.groupOrder': 'By group',
+  'mobileAttendance.rateOrder': 'By attendance rate',
+  'mobileAttendance.sortDescending': 'Change to descending order',
+  'mobileAttendance.sortAscending': 'Change to ascending order',
+  'mobileAttendance.attendanceRate': 'Attendance in selected period',
+  'mobileAttendance.viewRecords': 'View attendance records',
+  'mobileAttendance.noRecords': 'No attendance records entered in this period.',
+  'mobileAttendance.noMembers':
+    'No members for this service and group. Check your filters.',
   'mobileAttendance.dateHint': 'Choose a {day} service date.',
   'mobileAttendance.invalidDate': 'Please choose a {day} service date.',
   'mobileAttendance.sessionFailed':

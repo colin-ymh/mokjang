@@ -20,6 +20,8 @@ import { useI18n, useScopedI18n } from '../../../../locales/client';
 import WorshipTableHeader from '../../atoms/worship/worship-table-header';
 import { getDayConstantByIndex, getWeekRepeatConstant } from '@mokjang/utils';
 import EmptyList from '@/components/atoms/common/image/empty-list';
+import { useIsMobile } from '@/hooks/window/window';
+import MobileWorshipList from './mobile-worship-list';
 
 // 2. 테이블 컨테이너 (100% 폭 + 스크롤)
 const TableContainer = styled.div<{ height: number }>`
@@ -154,6 +156,7 @@ const WorshipTableView = ({
   const t_button = useScopedI18n('button');
 
   const { height } = useWindowSize();
+  const isMobile = useIsMobile();
 
   const worshipTableHeaderItemList = useSelector(
     (state: RootState) => state.worshipFilter.worshipTableHeaderItemList
@@ -225,6 +228,21 @@ const WorshipTableView = ({
         return null;
     }
   };
+
+  if (isMobile) {
+    return (
+      <MobileWorshipList
+        {...{
+          worships,
+          scrollRef,
+          onScroll,
+          onClickHeader,
+          onClickEditWorship,
+          onClickWorshipItem,
+        }}
+      />
+    );
+  }
 
   return (
     <>
