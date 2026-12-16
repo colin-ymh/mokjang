@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { MEDIA_MAX_WIDTH } from '@mokjang/constants';
 import { GRAY, LOCALE, MAIN, SIZE, WHITE } from '@mokjang/constants';
 import { MinistryDetailHistory, MinistryHistory } from '@mokjang/models';
 import { Button, MainText, SvgIcon } from '@mokjang/components';
@@ -16,6 +17,16 @@ const HistoryItemContainer = styled.div`
   border-radius: 10px;
   gap: 20px;
   border: 1px solid ${GRAY.LIGHT};
+  @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
+    border: 0;
+    border-top: 1px solid ${GRAY.LIGHT};
+    border-radius: 0;
+    padding: 24px 0;
+    min-width: 0;
+    button {
+      min-height: 44px;
+    }
+  }
 `;
 
 const RowContainer = styled.div`
@@ -63,6 +74,9 @@ const EditButtonContainer = styled.div`
   padding: 5px;
   position: absolute;
   right: 30px;
+  @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
+    position: static;
+  }
 `;
 
 const ColumnContainer = styled.div`
@@ -70,6 +84,14 @@ const ColumnContainer = styled.div`
   flex-direction: column;
   gap: 6px;
   justify-content: center;
+  @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
+    min-width: 0;
+    flex: 1;
+    > div {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
 `;
 
 type MinistryHistoryItemProps = {

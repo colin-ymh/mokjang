@@ -13,7 +13,8 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/redux/store';
 import VisitationInformation from '../information/visitation-information';
 import ScrollSlidePopup from '@/components/atoms/common/popup/scroll-slide-popup';
-import VisitationItemList from '@/components/molecules/visitation/visitation-item-list';
+import MobileVisitationList from '@/components/molecules/visitation/mobile-visitation-list';
+import { HEADER_BAR } from '@mokjang/constants';
 
 const VisitationListContainer = styled.div`
   display: flex;
@@ -26,6 +27,8 @@ const VisitationListContainer = styled.div`
 
 const MobileView = styled.div`
   display: flex;
+  min-width: 0;
+  width: 100%;
 
   @media (min-width: ${MEDIA_MIN_WIDTH.DESKTOP}) {
     display: none;
@@ -43,9 +46,10 @@ const DesktopView = styled.div`
 `;
 
 type VisitationListViewProps = {
-  list: VisitationTableProps;
+  list: VisitationTableProps & { headerType?: HEADER_BAR };
   information: {
     isSaveEnabled: boolean;
+    isSaving: boolean;
     isVisitationInformationShown: boolean;
     isEditShown: boolean;
     isLoading: boolean;
@@ -67,6 +71,7 @@ const VisitationListView = (props: VisitationListViewProps) => {
   const t_title = useScopedI18n('title');
   const {
     isSaveEnabled,
+    isSaving,
     isVisitationInformationShown,
     isEditShown,
     isLoading,
@@ -90,7 +95,7 @@ const VisitationListView = (props: VisitationListViewProps) => {
       <VisitationListContainer>
         {/* 모바일에서 보일 목록형 UI */}
         <MobileView>
-          <VisitationItemList {...props.list} />
+          <MobileVisitationList {...props.list} />
         </MobileView>
         {/* 데스크탑에서 보일 테이블형 UI */}
         <DesktopView>
@@ -140,10 +145,10 @@ const VisitationListView = (props: VisitationListViewProps) => {
             onClickDone={onClickEditDone}
             headerTitle={t_title('editVisitation')}
             doneBackgroundColor={isSaveEnabled ? MAIN.DEFAULT : MAIN.LIGHT}
-            doneDisabled={!isSaveEnabled}
+            doneDisabled={!isSaveEnabled || isSaving}
             isAnimation={false}
           >
-            <AddVisitation isEdit={true} />
+            {isEditShown && <AddVisitation isEdit={true} />}
           </ScrollSlidePopup>
           <Loading isShow={isLoading} />
         </>

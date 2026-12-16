@@ -1,16 +1,25 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/redux/store';
 
 import MainMemberHeaderView from './main-member-header.view';
-import { fetchMembers } from '@/redux/reducers/filter/member-filter-reducer';
+import {
+  fetchMembers,
+  setMemberCursor,
+} from '@/redux/reducers/filter/member-filter-reducer';
 import { usePageRouter } from '@mokjang/utils';
 import { useI18n } from '../../../../../../../locales/client';
 import { DEFAULT_MEMBER } from '@mokjang/models';
 import { setTargetMember } from '@/redux/reducers/target/target-member-reducer';
 import { uploadFilesToSupabase } from '@/utils/upload';
 import { MembersApi } from '@/api/members/members.api';
-import { BAPTISM, BLACK, CONCEALED, DESTRUCTIVE } from '@mokjang/constants';
+import {
+  BAPTISM,
+  BLACK,
+  BLANK,
+  CONCEALED,
+  DESTRUCTIVE,
+} from '@mokjang/constants';
 import {
   setIsToastShown,
   setToastBackgroundColor,
@@ -33,6 +42,7 @@ const MainMemberHeader = ({}: MainMemberHeaderProps) => {
     (state: RootState) => state.targetMember
   );
 
+  const saving = useRef(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   // 교인 등록하기 on/off
@@ -58,12 +68,16 @@ const MainMemberHeader = ({}: MainMemberHeaderProps) => {
 
   // 교인 등록하기 팝업 닫기
   const onClickClose = () => {
+    if (saving.current) return;
+    setProfileImage(null);
     dispatch(setTargetMember(DEFAULT_MEMBER));
     setIsRegisterShown(false);
   };
 
   // 교인 등록하기 팝업 띄우기
   const onClickRegisterMemberButton = () => {
+    dispatch(setTargetMember(DEFAULT_MEMBER));
+    setProfileImage(null);
     setIsRegisterShown(true);
   };
 
@@ -99,6 +113,8 @@ const MainMemberHeader = ({}: MainMemberHeaderProps) => {
   };
 
   const onClickSave = async () => {
+    if (saving.current) return;
+    saving.current = true;
     setIsLoading(true);
     try {
       let updatedMember = { ...targetMember };
@@ -150,6 +166,7 @@ const MainMemberHeader = ({}: MainMemberHeaderProps) => {
           }
         )
         .then((response) => {
+          dispatch(setMemberCursor(BLANK));
           dispatch(fetchMembers());
           setIsRegisterShown(false);
         });
@@ -170,11 +187,13 @@ const MainMemberHeader = ({}: MainMemberHeaderProps) => {
         setThrownError(new Error(String(error)));
       }
     } finally {
+      saving.current = false;
       setIsLoading(false);
     }
   };
 
   const props = {
+    isSaving: isLoading,
     isModalOpened,
     isRegisterShown,
     onClickClose,

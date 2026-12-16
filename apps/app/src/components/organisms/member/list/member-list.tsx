@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/redux/store';
 import {
@@ -10,7 +10,7 @@ import {
 
 import { MembersApi } from '@/api/members/members.api';
 import MemberListView from './member-list.view';
-import { DEFAULT_MEMBER } from '@mokjang/models';
+import { DEFAULT_MEMBER, Member } from '@mokjang/models';
 import { setTargetMember } from '@/redux/reducers/target/target-member-reducer';
 import { uploadFilesToSupabase } from '@/utils/upload';
 import { BLACK, BLANK, CONCEALED, DESTRUCTIVE } from '@mokjang/constants';
@@ -41,6 +41,7 @@ const MemberList = ({ isNewMember }: MemberListProps) => {
     memberSortDirection,
     nextCursor,
     hasMore,
+    loading,
   } = useSelector((state: RootState) => state.memberFilter);
 
   const { targetMember } = useSelector(
@@ -48,6 +49,11 @@ const MemberList = ({ isNewMember }: MemberListProps) => {
   );
 
   const t_popup = useScopedI18n('popup');
+  const m = useScopedI18n('mobilePeople');
+  const [isSaving, setIsSaving] = useState(false);
+  const saving = useRef(false);
+  const loadingMore = useRef(false);
+  const originalMember = useRef<Member | null>(null);
 
   const [thrownError, setThrownError] = useState<Error | null>(null);
   if (thrownError) {
@@ -97,35 +103,29 @@ const MemberList = ({ isNewMember }: MemberListProps) => {
 
   // 무한 스크롤: hasMore/nextCursor 기반
   const loadMembers = async () => {
-    if (isLoading) return;
+    if (loadingMore.current || loading) return;
     if (!hasMore) return; // 더 불러올 데이터 없음
+    loadingMore.current = true;
     setIsLoading(true);
     try {
       if (nextCursor) {
         dispatch(advanceToNextCursor()); // memberCursor = nextCursor
       }
-      await dispatch(fetchMembers());
-    } catch (error) {
-      setThrownError(error instanceof Error ? error : new Error(String(error)));
+      await dispatch(fetchMembers()).unwrap();
+    } catch {
+      // The list renders the rejected request and preserves loaded rows.
     } finally {
+      loadingMore.current = false;
       setIsLoading(false);
     }
   };
 
   // 필터/정렬/신규등록 플래그 변경 시: 커서 초기화 후 재조회
   useEffect(() => {
-    const fetchInitialMembers = async () => {
-      try {
-        await dispatch(setMemberCursor(BLANK)); // 처음부터
-        await dispatch(fetchMembers());
-      } catch (error) {
-        setThrownError(
-          error instanceof Error ? error : new Error(String(error))
-        );
-      }
-    };
-    fetchInitialMembers();
-  }, [memberFilter, memberSortBy, memberSortDirection, isNewMember]);
+    dispatch(setMemberCursor(BLANK));
+    const request = dispatch(fetchMembers());
+    return () => request.abort();
+  }, [dispatch, memberFilter, memberSortBy, memberSortDirection, isNewMember]);
 
   // 목록에서 교인을 선택하여 상세 페이지로 이동
   const onClickMemberItem = async (memberId: string) => {
@@ -148,6 +148,11 @@ const MemberList = ({ isNewMember }: MemberListProps) => {
 
   // 상세 페이지 종료
   const onClickClose = () => {
+    if (saving.current) return;
+    if (isEditShown) {
+      onClickEditClose();
+      return;
+    }
     setIsMemberInformationShown(false);
     dispatch(setTargetMember(DEFAULT_MEMBER));
   };
@@ -172,27 +177,24 @@ const MemberList = ({ isNewMember }: MemberListProps) => {
   };
 
   const onClickEditOpen = () => {
-    dispatch(setTargetMember(targetMember));
+    originalMember.current = targetMember;
+    setProfileImage(null);
     setIsEditShown(true);
   };
 
-  const onClickEditClose = async () => {
-    const membersApi = new MembersApi(false);
+  const onClickEditClose = () => {
+    if (saving.current) return;
     setIsEditShown(false);
-    const response = await membersApi.getMember({
-      churchId,
-      memberId: targetMember.id,
-    });
-    const newMember = response.data.data;
-    dispatch(setTargetMember(newMember));
+    setProfileImage(null);
+    if (originalMember.current)
+      dispatch(setTargetMember(originalMember.current));
   };
 
   const onClickEditDone = async () => {
-    dispatch(setToastBackgroundColor(BLACK));
-    dispatch(setToastText(t_popup('saveComplete')));
-    dispatch(setIsToastShown(true));
-    setIsEditShown(false);
-
+    if (saving.current) return;
+    saving.current = true;
+    setIsSaving(true);
+    const previousImageUrl = originalMember.current?.profileImageUrl;
     try {
       let updatedMember = { ...targetMember };
 
@@ -207,34 +209,13 @@ const MemberList = ({ isNewMember }: MemberListProps) => {
           updatedMember = { ...targetMember, profileImageUrl: uploadedUrl };
           dispatch(setTargetMember(updatedMember));
         }
-
-        // 기존에 다른 프로필 이미지가 있었다면, 삭제
-        const prevImageUrl = members.find(
-          (member) => member.id === targetMember.id
-        )?.profileImageUrl;
-
-        if (prevImageUrl) {
-          deleteFilesFromSupabase([prevImageUrl]);
-        }
       }
       // 프로필 이미지 삭제
       else if (profileImage === undefined) {
         updatedMember = { ...targetMember, profileImageUrl: BLANK };
         dispatch(setTargetMember(updatedMember));
-
-        // 이전 프로필 이미지 확인 후 삭제
-        const prevImageUrl = members.find(
-          (member) => member.id === targetMember.id
-        )?.profileImageUrl;
-
-        if (prevImageUrl) {
-          deleteFilesFromSupabase([prevImageUrl]);
-        }
       }
       // 프로필 이미지 변화 없음
-      else if (profileImage === null) {
-        updatedMember = { ...targetMember, profileImageUrl: BLANK };
-      }
 
       await membersApi
         .editMember(
@@ -293,10 +274,29 @@ const MemberList = ({ isNewMember }: MemberListProps) => {
           dispatch(setMembers(newMembers));
           // dispatch(fetchMembers());
 
+          originalMember.current = newMember;
           setProfileImage(null);
+          setIsEditShown(false);
+          dispatch(setToastText(t_popup('saveComplete')));
+          dispatch(setToastBackgroundColor(BLACK));
+          dispatch(setIsToastShown(true));
+          if (
+            profileImage !== null &&
+            previousImageUrl &&
+            previousImageUrl !== newMember.profileImageUrl
+          ) {
+            void deleteFilesFromSupabase([previousImageUrl]).catch(
+              () => undefined
+            );
+          }
         });
-    } catch (error) {
-      setThrownError(error instanceof Error ? error : new Error(String(error)));
+    } catch {
+      dispatch(setToastText(m('saveFailed')));
+      dispatch(setToastBackgroundColor(DESTRUCTIVE.DEFAULT));
+      dispatch(setIsToastShown(true));
+    } finally {
+      saving.current = false;
+      setIsSaving(false);
     }
   };
 
@@ -314,6 +314,7 @@ const MemberList = ({ isNewMember }: MemberListProps) => {
     },
     information: {
       isMemberInformationShown,
+      isSaving,
       isLoading,
       isPopupShown,
       isEditShown,

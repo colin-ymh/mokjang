@@ -268,6 +268,11 @@ const GroupHistoryList = () => {
   const props = {
     scrollRef,
     histories,
+    isLoading,
+    hasMore,
+    onLoadMore: () => {
+      if (!isLoading && hasMore) setPage((value) => value + 1);
+    },
     onClickGroupOpen,
   };
 

@@ -120,6 +120,8 @@ const ContentWrapper = styled.div`
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-height: 0;
+  min-width: 0;
   overflow-y: auto;
 `;
 
@@ -227,6 +229,7 @@ const ScrollSlidePopup = ({
   endDate,
 }: ScrollSlidePopupProps) => {
   const t_button = useScopedI18n('button');
+  const m = useScopedI18n('mobileVisits');
   const scrollRef = useRef<HTMLDivElement>(null);
   const [integrateStage, setIntegrateStage] = useState(INTEGRATE_STAGE.ONE);
 
@@ -312,7 +315,7 @@ const ScrollSlidePopup = ({
   // 오른쪽(1/2단계 공통): StatusDropdown + 닫기 버튼
   const rightActions = (
     <HeaderRightActions>
-      {status && onChangeStatus && (
+      {!isMobile && status && onChangeStatus && (
         <StatusDropdown
           value={status}
           items={statusDropdownItems}

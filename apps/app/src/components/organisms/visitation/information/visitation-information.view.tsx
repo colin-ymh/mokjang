@@ -7,6 +7,8 @@ import { useI18n } from '../../../../../locales/client';
 import { MainText, SvgIcon } from '@mokjang/components';
 import { GRAY, LOCALE, MEDIA_MIN_WIDTH, TASK_STATUS } from '@mokjang/constants';
 import React from 'react';
+import { useIsMobile } from '@/hooks/window/window';
+import MobileVisitationInformation from '@/components/molecules/visitation/mobile-visitation-information';
 import MemberProfilePopupButton from '../../../molecules/common/button/member-profile-popup-button';
 import { usePathname } from 'next/navigation';
 import { getTranslatedStartEndDateTime } from '@mokjang/utils';
@@ -91,6 +93,7 @@ type VisitationInformationViewProps = {
 const VisitationInformationView = ({
   onChangeStatus,
 }: VisitationInformationViewProps) => {
+  const isMobile = useIsMobile();
   const t = useI18n();
   const { targetVisitation } = useSelector(
     (state: RootState) => state.targetVisitation
@@ -100,6 +103,8 @@ const VisitationInformationView = ({
   const pathname = usePathname();
   const locale = pathname.split('/')[1] as LOCALE;
 
+  if (isMobile)
+    return <MobileVisitationInformation onChangeStatus={onChangeStatus} />;
   return (
     <InformationContainer>
       {/* 제목 */}

@@ -22,6 +22,7 @@ import {
   setToastText,
 } from '@/redux/reducers/toast-popup-reducer';
 import axios from 'axios';
+import { getDateFromDateString, getDateStringFromDate } from '@mokjang/utils';
 
 type VISITATION_FILTER = {
   [VISITATION.STATUS]: TASK_STATUS[];
@@ -39,6 +40,10 @@ type VisitationFilterState = {
   visitationOrderDirection: ORDER_DIRECTION;
   visitationTableHeaderItemList: VISITATION_TABLE_HEADER_ITEM[];
   visitationPage: number;
+  loading: boolean;
+  error: string | null;
+  hasMore: boolean;
+  requestId?: string;
 };
 
 export const INITIAL_VISITATION_FILTER: VISITATION_FILTER = {
@@ -141,6 +146,9 @@ const initialState: VisitationFilterState = {
     persisted.visitationTableHeaderItemList ??
     INITIAL_VISITATION_TABLE_HEADER_LIST,
   visitationPage: 1,
+  loading: false,
+  error: null,
+  hasMore: false,
 };
 
 export const fetchVisitations = createAsyncThunk<
@@ -149,7 +157,7 @@ export const fetchVisitations = createAsyncThunk<
   { state: RootState }
 >(
   'visitations/fetchVisitations',
-  async ({ headerType }, { getState, dispatch, rejectWithValue }) => {
+  async ({ headerType }, { getState, dispatch, rejectWithValue, signal }) => {
     const state = getState().visitationFilter;
     const {
       visitationPage,
@@ -164,11 +172,44 @@ export const fetchVisitations = createAsyncThunk<
     const visitationReportsApi = new VisitationReportsApi(false);
 
     try {
+      if (headerType === HEADER_BAR.MY && !user.churchUser[0]?.memberId)
+        return [];
       if (headerType === HEADER_BAR.REPORTED) {
         const response = await visitationReportsApi.getVisitationReports({});
 
         const reports: VisitationReport[] = response.data.data;
-        const newVisitations = reports.map((report) => report.visitation);
+        const newVisitations = reports
+          .map((report) => report.visitation)
+          .filter((visit) => {
+            const date = getDateStringFromDate(
+              getDateFromDateString(visit.startDate)
+            );
+            return (
+              (!visitationFilter[VISITATION.TITLE] ||
+                visit.title
+                  .toLowerCase()
+                  .includes(
+                    visitationFilter[VISITATION.TITLE].toLowerCase()
+                  )) &&
+              (!visitationFilter[VISITATION.STATUS].length ||
+                visitationFilter[VISITATION.STATUS].includes(visit.status)) &&
+              (!visitationFilter[VISITATION.IN_CHARGE].id ||
+                visit.inChargeId ===
+                  visitationFilter[VISITATION.IN_CHARGE].id) &&
+              (!visitationFilter[VISITATION.FROM_DATE] ||
+                date >= visitationFilter[VISITATION.FROM_DATE]) &&
+              (!visitationFilter[VISITATION.TO_DATE] ||
+                date <= visitationFilter[VISITATION.TO_DATE])
+            );
+          })
+          .sort((a, b) => {
+            const delta =
+              getDateFromDateString(a.startDate).getTime() -
+              getDateFromDateString(b.startDate).getTime();
+            return visitationOrderDirection === ORDER_DIRECTION.ASC
+              ? delta
+              : -delta;
+          });
         const existingIds = new Set(
           visitations.map((visitation) => visitation.id)
         );
@@ -194,7 +235,7 @@ export const fetchVisitations = createAsyncThunk<
           toStartDate: visitationFilter[VISITATION.TO_DATE],
           inChargeId:
             headerType === HEADER_BAR.MY
-              ? user.churchUser[0].memberId
+              ? user.churchUser[0]?.memberId
               : visitationFilter[VISITATION.IN_CHARGE].id,
           title: visitationFilter[VISITATION.TITLE],
           status: visitationFilter[VISITATION.STATUS],
@@ -216,10 +257,13 @@ export const fetchVisitations = createAsyncThunk<
         return updatedVisitations;
       }
     } catch (error) {
+      if (signal.aborted) return rejectWithValue(BLANK);
       if (axios.isAxiosError(error)) {
         const data = error.response?.data as any;
         const status = data?.statusCode ?? error.response?.status;
-        const message = data.message;
+        const message =
+          data?.message ||
+          (error instanceof Error ? error.message : String(error));
 
         dispatch(setToastText(message));
         dispatch(setToastBackgroundColor(DESTRUCTIVE.DEFAULT));
@@ -273,9 +317,30 @@ const VisitationFilterSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    builder.addCase(fetchVisitations.fulfilled, (state, action) => {
-      state.visitations = action.payload;
-    });
+    builder
+      .addCase(fetchVisitations.pending, (state, action) => {
+        state.requestId = action.meta.requestId;
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchVisitations.fulfilled, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
+        state.requestId = undefined;
+        state.loading = false;
+        const previousCount =
+          state.visitationPage === 1 ? 0 : state.visitations.length;
+        state.hasMore =
+          action.meta.arg.headerType !== HEADER_BAR.REPORTED &&
+          action.payload.length - previousCount >= 30;
+        state.visitations = action.payload;
+      })
+      .addCase(fetchVisitations.rejected, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
+        state.requestId = undefined;
+        state.loading = false;
+        if (!action.meta.aborted)
+          state.error = String(action.payload || action.error.message || '');
+      });
   },
 });
 

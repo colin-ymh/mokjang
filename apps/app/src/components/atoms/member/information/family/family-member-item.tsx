@@ -13,6 +13,12 @@ import { FamilyMember } from '@mokjang/models';
 import { useI18n, useScopedI18n } from '../../../../../../locales/client';
 import { useFamilyRelationDropdownItems } from '@/hooks/dropdown/dropdown-items';
 import React, { useState } from 'react';
+import { useIsMobile } from '@/hooks/window/window';
+import {
+  MobileButton,
+  MobileField,
+  MobileRecord,
+} from '@/components/molecules/common/mobile-domain.styles';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/redux/store';
 import { usePathname } from 'next/navigation';
@@ -78,11 +84,13 @@ const FamilyMemberItem = ({
   onChangeRelation,
   onClickConfirmDelete,
 }: FamilyMemberItemProps) => {
+  const isMobile = useIsMobile();
   // 로케일 코드
   const pathname = usePathname();
   const locale = pathname.split('/')[1] as LOCALE;
 
   const t = useI18n();
+  const m = useScopedI18n('mobilePeople');
   const dispatch = useDispatch<AppDispatch>();
 
   const t_popup = useScopedI18n('popup');
@@ -124,6 +132,58 @@ const FamilyMemberItem = ({
     }
   };
 
+  if (isMobile)
+    return (
+      <div>
+        <MobileRecord type="button" onClick={onClickMember}>
+          <ProfileImage
+            value={familyMember.familyMember.profileImageUrl}
+            width={48}
+            height={48}
+          />
+          <div>
+            <strong>{familyMember.familyMember.name}</strong>
+            <small>
+              {familyMember.familyMember.group?.name || t('noGroup')}
+            </small>
+          </div>
+          <span aria-hidden="true">›</span>
+        </MobileRecord>
+        <MobileField>
+          {m('familyRelation')}
+          <select
+            value={familyMember.relation}
+            onChange={(e) =>
+              onChangeRelation(
+                familyMember.familyMemberId,
+                e.target.value as FAMILY
+              )
+            }
+          >
+            {familyRelationItems.map((item) => (
+              <option key={item.value} value={item.value}>
+                {item.title}
+              </option>
+            ))}
+          </select>
+        </MobileField>
+        <MobileButton type="button" $danger onClick={onClickDelete}>
+          {t_button('delete')}
+        </MobileButton>
+        <ConfirmPopup
+          title={t_popup('deleteFamilyTitle')}
+          body={t_popup('deleteFamilyBody')}
+          isShow={isDeleteShown}
+          onClickLeftButton={onClickCancelDelete}
+          onClickRightButton={() =>
+            onClickConfirmDelete(familyMember.familyMemberId)
+          }
+          leftButtonText={t_button('cancel')}
+          rightButtonText={t_button('confirm')}
+          buttonNum={2}
+        />
+      </div>
+    );
   return (
     <>
       <ItemContainer onClick={onClickMember}>

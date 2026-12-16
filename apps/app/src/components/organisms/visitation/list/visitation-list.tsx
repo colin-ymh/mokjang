@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/redux/store';
 import {
@@ -51,12 +51,19 @@ const VisitationList = ({ headerType }: VisitationListProps) => {
     visitationFilter,
     visitationOrderBy,
     visitationOrderDirection,
+    loading,
+    hasMore,
   } = useSelector((state: RootState) => state.visitationFilter);
   const { targetVisitation } = useSelector(
     (state: RootState) => state.targetVisitation
   );
 
   const t_popup = useScopedI18n('popup');
+  const m = useScopedI18n('mobileVisits');
+  const [isSaving, setIsSaving] = useState(false);
+  const saving = useRef(false);
+  const loadingMore = useRef(false);
+  const originalVisitation = useRef<Visitation | null>(null);
 
   const modal = useSelector((state: RootState) => state.modal);
 
@@ -90,31 +97,26 @@ const VisitationList = ({ headerType }: VisitationListProps) => {
 
   // 무한 스크롤로 데이터 추가 로드
   const loadVisitations = async () => {
-    if (isLoading) return;
+    if (loadingMore.current || loading || !hasMore) return;
+    loadingMore.current = true;
     setIsLoading(true);
     try {
-      await dispatch(setVisitationPage(visitationPage + 1));
-    } catch (error) {
-      setThrownError(error instanceof Error ? error : new Error(String(error)));
+      dispatch(setVisitationPage(visitationPage + 1));
+      await dispatch(fetchVisitations({ headerType })).unwrap();
+    } catch {
+      // Rejected requests are shown in the list with a retry action.
     } finally {
+      loadingMore.current = false;
       setIsLoading(false);
     }
   };
 
-  // 필터 정보가 변경될 때, 교인들을 다시 불러오는 부분
   useEffect(() => {
-    const fetchInitialVisitations = async () => {
-      try {
-        await dispatch(setVisitationPage(1));
-        await dispatch(fetchVisitations({ headerType }));
-      } catch (error) {
-        setThrownError(
-          error instanceof Error ? error : new Error(String(error))
-        );
-      }
-    };
-    fetchInitialVisitations();
+    dispatch(setVisitationPage(1));
+    const request = dispatch(fetchVisitations({ headerType }));
+    return () => request.abort();
   }, [
+    dispatch,
     visitationFilter,
     visitationOrderBy,
     visitationOrderDirection,
@@ -139,6 +141,11 @@ const VisitationList = ({ headerType }: VisitationListProps) => {
 
   // 상세 페이지 종료
   const onClickClose = () => {
+    if (saving.current) return;
+    if (isEditShown) {
+      onClickEditClose();
+      return;
+    }
     setIsVisitationInformationShown(false);
     dispatch(setTargetVisitation(DEFAULT_VISITATION));
     dispatch(closeModal());
@@ -165,27 +172,31 @@ const VisitationList = ({ headerType }: VisitationListProps) => {
   };
 
   const onClickEditOpen = () => {
-    dispatch(setTargetVisitation(targetVisitation));
+    originalVisitation.current = targetVisitation;
+    dispatch(
+      setTargetVisitation({
+        ...targetVisitation,
+        receiverIds:
+          targetVisitation.reports?.map((report) => report.receiver.id) || [],
+      })
+    );
     setIsEditShown(true);
   };
 
-  const onClickEditClose = async () => {
-    const visitationApi = new VisitationsApi(false);
+  const onClickEditClose = () => {
+    if (saving.current) return;
     setIsEditShown(false);
-    const response = await visitationApi.getVisitation({
-      churchId,
-      visitationId: targetVisitation.id,
-    });
-    const newVisitation = response.data.data;
-    dispatch(setTargetVisitation(newVisitation));
+    if (originalVisitation.current)
+      dispatch(setTargetVisitation(originalVisitation.current));
   };
 
   const onClickEditDone = async () => {
-    const prevVisitation = visitations.find(
-      (v) => v.id === targetVisitation.id
-    );
-    if (!prevVisitation) return;
-
+    const prevVisitation =
+      originalVisitation.current ||
+      visitations.find((v) => v.id === targetVisitation.id);
+    if (!prevVisitation || saving.current) return;
+    saving.current = true;
+    setIsSaving(true);
     try {
       const diffPayload = {
         status:
@@ -229,8 +240,9 @@ const VisitationList = ({ headerType }: VisitationListProps) => {
         { churchId, visitationId: targetVisitation.id },
         {
           visitationContent:
-            targetVisitation.visitationDetails[0].visitationContent,
-          visitationPray: targetVisitation.visitationDetails[0].visitationPray,
+            targetVisitation.visitationDetails[0]?.visitationContent || BLANK,
+          visitationPray:
+            targetVisitation.visitationDetails[0]?.visitationPray || BLANK,
         }
       );
 
@@ -286,62 +298,56 @@ const VisitationList = ({ headerType }: VisitationListProps) => {
       dispatch(setIsToastShown(true));
       dispatch(setToastText(t_popup('saveComplete')));
       dispatch(setToastBackgroundColor(BLACK));
-    } catch (error) {
-      if (error instanceof Error) {
-        dispatch(setToastText(error.message));
-        dispatch(setToastBackgroundColor(DESTRUCTIVE.DEFAULT));
-        dispatch(setIsToastShown(true));
-      } else {
-        setThrownError(new Error(String(error)));
-      }
+    } catch {
+      dispatch(setToastText(m('saveFailed')));
+      dispatch(setToastBackgroundColor(DESTRUCTIVE.DEFAULT));
+      dispatch(setIsToastShown(true));
+    } finally {
+      saving.current = false;
+      setIsSaving(false);
     }
   };
 
   // ===== status =====
 
-  const onChangeStatus = (status: TASK_STATUS) => {
+  const onChangeStatus = async (status: TASK_STATUS) => {
+    if (saving.current) return;
+    saving.current = true;
     try {
-      visitationApi
-        .editVisitation(
-          { churchId, visitationId: targetVisitation.id },
-          { status }
+      await visitationApi.editVisitation(
+        { churchId, visitationId: targetVisitation.id },
+        { status }
+      );
+      dispatch(setTargetVisitation({ ...targetVisitation, status }));
+      dispatch(
+        setVisitations(
+          visitations.map((v) =>
+            v.id === targetVisitation.id ? { ...v, status } : v
+          )
         )
-        .then((response) => {
-          const newVisitation = response.data.data;
-
-          dispatch(
-            setTargetVisitation({
-              ...targetVisitation,
-              status,
-            })
-          );
-
-          const newVisitations = visitations.map((v) => {
-            return v.id !== newVisitation.id ? v : { ...v, status };
-          });
-
-          dispatch(setVisitations(newVisitations));
-        });
-    } catch (error) {
-      setThrownError(error instanceof Error ? error : new Error(String(error)));
+      );
+    } catch {
+      dispatch(setToastText(m('saveFailed')));
+      dispatch(setToastBackgroundColor(DESTRUCTIVE.DEFAULT));
+      dispatch(setIsToastShown(true));
+    } finally {
+      saving.current = false;
     }
   };
-  // ===== status =====
 
   useEffect(() => {
     setIsPopupShown(false);
   }, [targetVisitation]);
 
   useEffect(() => {
-    dispatch(fetchVisitations({ headerType }));
-  }, [visitationPage]);
-
-  useEffect(() => {
     if (!getIsWellFormedTitle(targetVisitation.title)) {
       setIsSaveEnabled(false);
       return;
     }
-    if (targetVisitation.inChargeId === BLANK) {
+    if (
+      !targetVisitation.members?.length ||
+      targetVisitation.inChargeId === BLANK
+    ) {
       setIsSaveEnabled(false);
       return;
     }
@@ -390,11 +396,13 @@ const VisitationList = ({ headerType }: VisitationListProps) => {
   const props = {
     list: {
       visitations,
+      headerType,
       onClickVisitationItem,
       loadVisitations,
     },
     information: {
       isSaveEnabled,
+      isSaving,
       isVisitationInformationShown,
       isLoading,
       isPopupShown,

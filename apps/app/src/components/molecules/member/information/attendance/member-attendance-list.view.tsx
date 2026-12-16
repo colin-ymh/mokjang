@@ -30,6 +30,13 @@ import { usePathname } from 'next/navigation';
 import MemberAttendanceTable from './member-attendance-table';
 import { getWorshipAttendanceRateColor } from '@/utils/color';
 import { useIsMobile } from '@/hooks/window/window';
+import {
+  MobileField,
+  MobileForm,
+  MobileHint,
+  MobileToolbar,
+} from '../../../common/mobile-domain.styles';
+import MobileMemberAttendanceRecords from './mobile-member-attendance-records';
 
 const ListContainer = styled.div`
   display: flex;
@@ -113,6 +120,7 @@ const MemberAttendanceListView = ({
   const basePath = pathname.split('/')[1] as LOCALE;
 
   const t = useI18n();
+  const m = useScopedI18n('mobilePeople');
 
   const { worshipEnrollmentFilter } = useSelector(
     (state: RootState) => state.worshipEnrollmentFilter
@@ -133,6 +141,79 @@ const MemberAttendanceListView = ({
 
   const isMobile = useIsMobile();
 
+  if (isMobile)
+    return (
+      <MobileForm>
+        <h2>{m('attendanceTab')}</h2>
+        <MobileField>
+          {t('worship')}
+          <select
+            value={targetWorship.id}
+            onChange={(e) => onClickWorshipItem(e.target.value)}
+          >
+            {!worships.length && <option value="">{m('notEntered')}</option>}
+            {worships.map((worship) => (
+              <option key={worship.id} value={worship.id}>
+                {worship.title}
+              </option>
+            ))}
+          </select>
+        </MobileField>
+        <MobileField>
+          {t('period')}
+          <select
+            value={worshipPeriod}
+            onChange={(e) =>
+              onChangeWorshipPeriodDropdown(e.target.value as WORSHIP_PERIOD)
+            }
+          >
+            {worshipPeriodDropdownItems.map((period) => (
+              <option key={period.value} value={period.value}>
+                {period.title}
+              </option>
+            ))}
+          </select>
+        </MobileField>
+        <details>
+          <summary>{t('mobileAttendance.customDates')}</summary>
+          <section>
+            <MobileField>
+              {t('startDate')}
+              <input
+                type="date"
+                value={worshipEnrollmentFilter.fromSessionDate}
+                onChange={(e) => {
+                  if (e.target.value)
+                    onChangeFromDate(getDateFromDateString(e.target.value));
+                }}
+              />
+            </MobileField>
+            <MobileField>
+              {t('endDate')}
+              <input
+                type="date"
+                value={worshipEnrollmentFilter.toSessionDate}
+                onChange={(e) => {
+                  if (e.target.value)
+                    onChangeToDate(getDateFromDateString(e.target.value));
+                }}
+              />
+            </MobileField>
+          </section>
+        </details>
+        <MobileToolbar>
+          <MobileHint>{m('attendanceOverallRate')}</MobileHint>
+          <h2>
+            {Math.round(
+              (statistic.presentCount /
+                (statistic.presentCount + statistic.absentCount) || 0) * 100
+            )}
+            %
+          </h2>
+        </MobileToolbar>
+        <MobileMemberAttendanceRecords />
+      </MobileForm>
+    );
   return (
     <>
       <ListContainer>

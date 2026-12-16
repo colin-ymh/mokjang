@@ -1,7 +1,13 @@
 import styled from 'styled-components';
 import { Button, CustomPopup, SvgIcon } from '@mokjang/components';
 import { FamilyMember, Member } from '@mokjang/models';
-import { FAMILY, LOCALE, MAIN, WHITE } from '@mokjang/constants';
+import {
+  FAMILY,
+  LOCALE,
+  MAIN,
+  MEDIA_MAX_WIDTH,
+  WHITE,
+} from '@mokjang/constants';
 
 import { useI18n, useScopedI18n } from '../../../../../../locales/client';
 import { Svg } from '@mokjang/assets';
@@ -14,6 +20,8 @@ import AddFamilyMemberModal from '../../../../atoms/member/information/family/ad
 import FamilyMemberItem from '../../../../atoms/member/information/family/family-member-item';
 import useWindowSize from '../../../../../hooks/window/window';
 import EmptyList from '@/components/atoms/common/image/empty-list';
+import { useIsMobile } from '@/hooks/window/window';
+import { MobileHint } from '../../../common/mobile-domain.styles';
 
 const ListContainer = styled.div<{ height: number }>`
   display: flex;
@@ -21,6 +29,10 @@ const ListContainer = styled.div<{ height: number }>`
   padding: 20px 20px 0 20px;
   gap: 10px;
   height: ${({ height }) => height}px;
+  @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
+    height: auto;
+    min-width: 0;
+  }
 `;
 
 const FamilyListHeader = styled.div`
@@ -35,7 +47,15 @@ const FamilyList = styled.div<{ height: number }>`
   flex-direction: column;
   padding-bottom: 50px;
   height: ${({ height }) => height}px;
+  @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
+    height: auto;
+    min-width: 0;
+  }
   overflow-y: auto;
+  @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
+    overflow: visible;
+    padding-bottom: 28px;
+  }
 `;
 
 type FamilyInformationListViewProps = {
@@ -66,6 +86,8 @@ const FamilyInformationListView = ({
   onScroll,
 }: FamilyInformationListViewProps) => {
   const { height } = useWindowSize();
+  const isMobile = useIsMobile();
+  const m = useScopedI18n('mobilePeople');
 
   const pathname = usePathname();
   const locale = pathname.split('/')[1] as LOCALE;
@@ -82,7 +104,7 @@ const FamilyInformationListView = ({
     <ListContainer height={height - 300}>
       {/* 가족정보 헤더 */}
       <FamilyListHeader>
-        <div />
+        <h2>{m('familyTab')}</h2>
         {/* 가족 추가 버튼*/}
         <Button
           width={'auto'}
@@ -91,7 +113,7 @@ const FamilyInformationListView = ({
           icon={
             <SvgIcon svg={Svg.Plus} color={MAIN.DEFAULT} width={2} size={18} />
           }
-          height={30}
+          height={isMobile ? 48 : 30}
           backgroundColor={WHITE}
           color={MAIN.DEFAULT}
         />
@@ -108,6 +130,8 @@ const FamilyInformationListView = ({
               />
             );
           })
+        ) : isMobile ? (
+          <MobileHint>{m('noFamily')}</MobileHint>
         ) : (
           <EmptyList size={50} />
         )}

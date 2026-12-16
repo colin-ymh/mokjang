@@ -1,4 +1,6 @@
 import styled from 'styled-components';
+import { useIsMobile } from '@/hooks/window/window';
+import MobileVisitationForm from '@/components/molecules/visitation/mobile-visitation-form';
 import React, { ChangeEvent } from 'react';
 import { useI18n, useScopedI18n } from '../../../../../locales/client';
 import { GRAY, LOCALE, MEDIA_MIN_WIDTH } from '@mokjang/constants';
@@ -80,7 +82,7 @@ const RowContainer = styled.div`
   gap: 20px;
 `;
 
-type AddVisitationViewProps = {
+export type AddVisitationViewProps = {
   isEdit: boolean;
   visitedMembers: MemberDropdownType[];
   inCharge: MemberDropdownType[];
@@ -99,7 +101,7 @@ type AddVisitationViewProps = {
   onClickDeleteReceiver: (memberId: string) => void;
 };
 
-const AddVisitationView = ({
+const DesktopAddVisitationView = ({
   isEdit,
   visitedMembers,
   inCharge,
@@ -330,4 +332,12 @@ const AddVisitationView = ({
   );
 };
 
+const AddVisitationView = (props: AddVisitationViewProps) => {
+  const isMobile = useIsMobile();
+  return isMobile ? (
+    <MobileVisitationForm {...props} />
+  ) : (
+    <DesktopAddVisitationView {...props} />
+  );
+};
 export default AddVisitationView;

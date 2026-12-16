@@ -47,6 +47,7 @@ type MemberFilterState = {
   hasMore: boolean;
 
   loading: boolean;
+  requestId?: string;
   error: string | null;
 };
 
@@ -367,17 +368,26 @@ const MemberFilterSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchMembers.pending, (state) => {
+      .addCase(fetchMembers.pending, (state, action) => {
+        state.requestId = action.meta.requestId;
         state.loading = true;
         state.error = null;
       })
       .addCase(fetchMembers.fulfilled, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
+        state.requestId = undefined;
         state.loading = false;
         state.members = action.payload.members;
         state.nextCursor = action.payload.nextCursor;
         state.hasMore = action.payload.hasMore;
       })
       .addCase(fetchMembers.rejected, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
+        state.requestId = undefined;
+        if (action.meta.aborted) {
+          state.loading = false;
+          return;
+        }
         state.loading = false;
         state.error = action.payload ?? '알 수 없는 오류가 발생했습니다.';
       });

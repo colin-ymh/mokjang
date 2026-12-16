@@ -1,8 +1,14 @@
 import styled from 'styled-components';
 import { Button, SvgIcon } from '@mokjang/components';
-import { GRAY, MAIN, TASK_STATUS, WHITE } from '@mokjang/constants';
+import {
+  GRAY,
+  MAIN,
+  MEDIA_MAX_WIDTH,
+  TASK_STATUS,
+  WHITE,
+} from '@mokjang/constants';
 
-import { useScopedI18n } from '../../../../../../locales/client';
+import { useI18n, useScopedI18n } from '../../../../../../locales/client';
 import { Svg } from '@mokjang/assets';
 import React, { RefObject } from 'react';
 import useWindowSize from '../../../../../hooks/window/window';
@@ -15,6 +21,14 @@ import { useSelector } from 'react-redux';
 import { RootState } from '../../../../../redux/store';
 import ScrollSlidePopup from '@/components/atoms/common/popup/scroll-slide-popup';
 import EmptyList from '@/components/atoms/common/image/empty-list';
+import { useIsMobile } from '@/hooks/window/window';
+import {
+  MobileButton,
+  MobileHint,
+  MobileMessage,
+  MobileRecord,
+} from '../../../common/mobile-domain.styles';
+import { getDateFromDateString, getDateStringFromDate } from '@mokjang/utils';
 
 const ListContainer = styled.div<{ height: number }>`
   display: flex;
@@ -22,6 +36,10 @@ const ListContainer = styled.div<{ height: number }>`
   padding: 20px 20px 0 20px;
   gap: 10px;
   height: ${({ height }) => height}px;
+  @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
+    height: auto;
+    min-width: 0;
+  }
 `;
 const VisitationListHeader = styled.div`
   display: flex;
@@ -34,12 +52,23 @@ const VisitationList = styled.div<{ height: number }>`
   gap: 10px;
   flex-direction: column;
   height: ${({ height }) => height}px;
+  @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
+    height: auto;
+    min-width: 0;
+  }
   overflow-y: auto;
+  @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
+    overflow: visible;
+  }
   padding-bottom: 30px;
 `;
 
 type FamilyInformationListViewProps = {
   scrollRef: RefObject<HTMLDivElement>;
+  isLoading: boolean;
+  loadError: boolean;
+  hasMore: boolean;
+  onLoadMore: () => void;
   isModalShown: boolean;
   isInformationShown: boolean;
   isSaveEnabled: boolean;
@@ -60,6 +89,10 @@ type FamilyInformationListViewProps = {
 
 const MemberVisitationListView = ({
   scrollRef,
+  isLoading,
+  loadError,
+  hasMore,
+  onLoadMore,
   isModalShown,
   isInformationShown,
   isSaveEnabled,
@@ -78,6 +111,9 @@ const MemberVisitationListView = ({
   onChangeStatus,
 }: FamilyInformationListViewProps) => {
   const { height } = useWindowSize();
+  const isMobile = useIsMobile();
+  const t = useI18n();
+  const m = useScopedI18n('mobileVisits');
 
   const t_popup = useScopedI18n('popup');
   const t_button = useScopedI18n('button');
@@ -93,7 +129,7 @@ const MemberVisitationListView = ({
       <ListContainer height={height - 300}>
         {/* 심방 목록 헤더 */}
         <VisitationListHeader>
-          <div />
+          <h2>{t_header('visitation')}</h2>
           {/* 가족 추가 버튼*/}
           <Button
             width={'auto'}
@@ -107,7 +143,7 @@ const MemberVisitationListView = ({
                 size={18}
               />
             }
-            height={30}
+            height={isMobile ? 48 : 30}
             backgroundColor={WHITE}
             color={MAIN.DEFAULT}
           />
@@ -119,7 +155,25 @@ const MemberVisitationListView = ({
         >
           {visitations.length > 0 ? (
             visitations.map((visitation) => {
-              return (
+              return isMobile ? (
+                <MobileRecord
+                  type="button"
+                  key={visitation.id}
+                  onClick={() => onClickVisitation(visitation)}
+                >
+                  <div>
+                    <strong>{visitation.title}</strong>
+                    <small>
+                      {getDateStringFromDate(
+                        getDateFromDateString(visitation.startDate)
+                      )}{' '}
+                      · {visitation.inCharge?.name}
+                    </small>
+                    <span>{t(visitation.status)}</span>
+                  </div>
+                  <span aria-hidden="true">›</span>
+                </MobileRecord>
+              ) : (
                 <MemberVisitationItem
                   key={visitation.id}
                   visitation={visitation}
@@ -127,8 +181,27 @@ const MemberVisitationListView = ({
                 />
               );
             })
+          ) : isMobile ? (
+            <MobileHint>{isLoading ? m('loading') : m('noVisits')}</MobileHint>
           ) : (
             <EmptyList size={50} />
+          )}
+          {isMobile && loadError && (
+            <MobileMessage role="alert" $error>
+              {m('loadFailed')}
+              <MobileButton type="button" onClick={onLoadMore}>
+                {m('retry')}
+              </MobileButton>
+            </MobileMessage>
+          )}
+          {isMobile && hasMore && !loadError && (
+            <MobileButton
+              type="button"
+              disabled={isLoading}
+              onClick={onLoadMore}
+            >
+              {m('loadMore')}
+            </MobileButton>
           )}
         </VisitationList>
       </ListContainer>
@@ -180,7 +253,13 @@ const MemberVisitationListView = ({
         doneBackgroundColor={isSaveEnabled ? MAIN.DEFAULT : GRAY.LIGHT}
         isAnimation={false}
       >
-        <AddVisitation />
+        {isModalShown && (
+          <AddVisitation
+            isEdit={Boolean(
+              targetVisitation.id && !targetVisitation.id.startsWith('temp')
+            )}
+          />
+        )}
       </ScrollSlidePopup>
     </>
   );

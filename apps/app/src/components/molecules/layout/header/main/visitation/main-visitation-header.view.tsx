@@ -20,7 +20,9 @@ const HeaderContainer = styled.div`
   justify-content: flex-start;
 
   @media (min-width: ${MEDIA_MIN_WIDTH.MOBILE}) {
-    height: 50px;
+    min-height: 80px;
+    height: auto;
+    flex-shrink: 0;
     justify-content: center;
   }
 
@@ -105,7 +107,7 @@ const MainVisitationHeaderView = ({
             </MainText>
           </DesktopTitle>
           <MobileTitle>
-            <MainText size={SIZE.EXTRA_LARGE}>
+            <MainText size={SIZE.EXTRA_LARGE} fontSize={26}>
               {t_header(MAIN_HEADER_ID.VISITATION)}
             </MainText>
           </MobileTitle>
@@ -115,17 +117,11 @@ const MainVisitationHeaderView = ({
             width={'auto'}
             fontWeight={500}
             fontSize={16}
-            height={35}
-            icon={
-              <SvgIcon
-                svg={Svg.Plus}
-                color={isMobile ? MAIN.DEFAULT : WHITE}
-                width={2}
-                size={20}
-              />
-            }
-            backgroundColor={isMobile ? WHITE : MAIN.DEFAULT}
-            color={isMobile ? MAIN.DEFAULT : WHITE}
+            height={isMobile ? 48 : 35}
+            borderRadius={isMobile ? 10 : 5}
+            icon={<SvgIcon svg={Svg.Plus} color={WHITE} width={2} size={20} />}
+            backgroundColor={MAIN.DEFAULT}
+            color={WHITE}
           />
         </HeaderTopContainer>
         <HeaderBottomContainer>
@@ -138,17 +134,19 @@ const MainVisitationHeaderView = ({
       </HeaderContainer>
 
       {/* 심방 추가 팝업*/}
-      <ScrollSlidePopup
-        isShow={isAddVisitationOpened}
-        onClickClose={onClickCloseModal}
-        onClickCancel={onClickCloseModal}
-        onClickDone={onClickSaveVisitation}
-        headerTitle={t_title('addVisitation')}
-        doneBackgroundColor={isSaveEnabled ? MAIN.DEFAULT : MAIN.LIGHT}
-        doneDisabled={!isSaveEnabled}
-      >
-        <AddVisitation />
-      </ScrollSlidePopup>
+      {isAddVisitationOpened && (
+        <ScrollSlidePopup
+          isShow={isAddVisitationOpened}
+          onClickClose={onClickCloseModal}
+          onClickCancel={onClickCloseModal}
+          onClickDone={onClickSaveVisitation}
+          headerTitle={t_title('addVisitation')}
+          doneBackgroundColor={isSaveEnabled ? MAIN.DEFAULT : MAIN.LIGHT}
+          doneDisabled={!isSaveEnabled}
+        >
+          <AddVisitation />
+        </ScrollSlidePopup>
+      )}
     </>
   );
 };

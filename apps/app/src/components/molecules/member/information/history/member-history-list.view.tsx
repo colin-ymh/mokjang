@@ -5,6 +5,8 @@ import React from 'react';
 import { HISTORY } from '@mokjang/constants';
 import { useHistoryDomainDropdownItems } from '../../../../../hooks/dropdown/dropdown-items';
 import Dropdown from '../../../../atoms/common/dropdown/dropdown';
+import { useIsMobile } from '@/hooks/window/window';
+import { MobileField } from '../../../common/mobile-domain.styles';
 import GroupHistoryList from './group/group-history-list';
 import MinistryHistoryList from './ministry/ministry-history-list';
 import OfficerHistoryList from './officer/officer-history-list';
@@ -38,6 +40,8 @@ const MemberHistoryListView = ({
   onChangeHistoryDomain,
 }: MemberHistoryListViewProps) => {
   const t_header = useScopedI18n('header');
+  const m = useScopedI18n('mobilePeople');
+  const isMobile = useIsMobile();
 
   const dropdownItems = useHistoryDomainDropdownItems();
 
@@ -46,13 +50,29 @@ const MemberHistoryListView = ({
       {/* 이력 헤더 */}
       <HeaderContainer>
         <div />
-        <Dropdown
-          value={historyDomain}
-          items={dropdownItems}
-          onChangeItem={onChangeHistoryDomain}
-          height={30}
-          width={100}
-        />
+        {isMobile ? (
+          <MobileField style={{ width: '100%' }}>
+            {m('historyTab')}
+            <select
+              value={historyDomain}
+              onChange={(e) => onChangeHistoryDomain(e.target.value as HISTORY)}
+            >
+              {dropdownItems.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.title}
+                </option>
+              ))}
+            </select>
+          </MobileField>
+        ) : (
+          <Dropdown
+            value={historyDomain}
+            items={dropdownItems}
+            onChangeItem={onChangeHistoryDomain}
+            height={30}
+            width={100}
+          />
+        )}
       </HeaderContainer>
       {/* 이력 목록 */}
       <HistoryList>

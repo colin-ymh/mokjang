@@ -5,11 +5,12 @@ import MemberTable, {
 } from '../../../molecules/member/list/member-table';
 import MemberFilterRow from '../../../molecules/member/list/member-filter-row';
 import { MEDIA_MIN_WIDTH, WHITE } from '@mokjang/constants';
-import MemberItemList from '../../../molecules/member/list/member-item-list';
+import MobileMemberList from '../../../molecules/member/list/mobile-member-list';
 import SlidePopup from '../../../atoms/common/popup/slide-popup';
 import MemberInformation from '../information/member-information';
 import { CustomPopup, Loading } from '@mokjang/components';
 import React, { useEffect } from 'react';
+import { useIsMobile } from '@/hooks/window/window';
 import ConfirmPopup from '../../../atoms/common/popup/error-popup';
 import { useScopedI18n } from '../../../../../locales/client';
 import EditMember from '../edit/edit-member';
@@ -32,6 +33,8 @@ const MemberListContainer = styled.div`
 
 const MobileView = styled.div`
   display: flex;
+  min-width: 0;
+  width: 100%;
 
   @media (min-width: ${MEDIA_MIN_WIDTH.DESKTOP}) {
     display: none;
@@ -54,6 +57,7 @@ type MemberListViewProps = {
   information: {
     isMemberInformationShown: boolean;
     isLoading: boolean;
+    isSaving: boolean;
     isPopupShown: boolean;
     isEditShown: boolean;
     onClickEditOpen: () => void;
@@ -68,12 +72,14 @@ type MemberListViewProps = {
 };
 
 const MemberListView = (props: MemberListViewProps) => {
+  const isMobile = useIsMobile();
   const t_button = useScopedI18n('button');
   const t_title = useScopedI18n('title');
   const t_popup = useScopedI18n('popup');
   const {
     isMemberInformationShown,
     isLoading,
+    isSaving,
     isPopupShown,
     isEditShown,
     onClickClose,
@@ -93,7 +99,8 @@ const MemberListView = (props: MemberListViewProps) => {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        onClickClose();
+        if (isEditShown) onClickEditClose();
+        else onClickClose();
       }
     };
     if (isMemberInformationShown) {
@@ -102,13 +109,13 @@ const MemberListView = (props: MemberListViewProps) => {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isMemberInformationShown, onClickClose]);
+  }, [isMemberInformationShown, isEditShown, onClickClose, onClickEditClose]);
 
   return (
     <MemberListContainer>
       {/* 모바일에서 보일 목록형 UI */}
       <MobileView>
-        <MemberItemList {...props.list} />
+        <MobileMemberList {...props.list} />
       </MobileView>
       {/* 데스크탑에서 보일 테이블형 UI */}
       <DesktopView>
@@ -146,7 +153,7 @@ const MemberListView = (props: MemberListViewProps) => {
           {isMemberInformationShown && <MemberInformation />}
         </>
       </SlidePopup>
-      <Loading isShow={isLoading} />
+      <Loading isShow={isLoading && !isMobile} />
 
       {/* 교인 수정 팝업 */}
       <CustomPopup
@@ -160,11 +167,14 @@ const MemberListView = (props: MemberListViewProps) => {
         width={700}
         height={700}
         doneDisabled={
+          isSaving ||
           !getIsWellFormedName(targetMember.name) ||
           !getIsWellFormedPhone(getFormattedPhone(targetMember.mobilePhone))
         }
       >
-        <EditMember onChangeProfileImage={onChangeProfileImage} />
+        {isEditShown && (
+          <EditMember onChangeProfileImage={onChangeProfileImage} />
+        )}
       </CustomPopup>
     </MemberListContainer>
   );

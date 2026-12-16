@@ -31,6 +31,8 @@ import { RootState } from '../../../../../redux/store';
 
 import { Svg } from '@mokjang/assets';
 import React from 'react';
+import { useIsMobile } from '@/hooks/window/window';
+import MobileMemberPersonalInformation from './mobile-member-personal-information';
 import useWindowSize from '../../../../../hooks/window/window';
 import { MinistryDetailHistory } from '@mokjang/models';
 
@@ -107,6 +109,7 @@ const PersonalInformationListView = ({
   onClickOfficerOpen,
   onClickMinistryOpen,
 }: PersonalInformationListViewProps) => {
+  const isMobile = useIsMobile();
   const t_button = useScopedI18n('button');
   const { height } = useWindowSize();
   const { targetMember } = useSelector(
@@ -118,6 +121,14 @@ const PersonalInformationListView = ({
   const pathname = usePathname();
   const basePath = pathname.split('/')[1] as LOCALE;
 
+  if (isMobile)
+    return (
+      <MobileMemberPersonalInformation
+        onClickGroupOpen={onClickGroupOpen}
+        onClickOfficerOpen={onClickOfficerOpen}
+        onClickMinistryOpen={onClickMinistryOpen}
+      />
+    );
   return (
     <InformationContainer height={isPopup ? height * 0.9 - 230 : height - 300}>
       {/* 이름 */}

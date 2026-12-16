@@ -29,7 +29,9 @@ const HeaderContainer = styled.div`
   justify-content: flex-start;
 
   @media (min-width: ${MEDIA_MIN_WIDTH.MOBILE}) {
-    height: 50px;
+    min-height: 80px;
+    height: auto;
+    flex-shrink: 0;
     justify-content: center;
   }
 
@@ -104,6 +106,7 @@ const PlusIcon = styled(Svg.Plus)`
 `;
 
 type MainMemberHeaderViewProps = {
+  isSaving: boolean;
   isModalOpened: boolean;
   isRegisterShown: boolean;
   onClickClose: () => void;
@@ -118,6 +121,7 @@ type MainMemberHeaderViewProps = {
 };
 
 const MainMemberHeaderView = ({
+  isSaving,
   isModalOpened,
   isRegisterShown,
   onClickClose,
@@ -149,9 +153,9 @@ const MainMemberHeaderView = ({
           </MainText>
         </DesktopTitle>
         <MobileTitle>
-          <GroupButton onClick={onClickGroupButton}>
-            <MainText size={SIZE.EXTRA_LARGE}>{selectedGroupName}</MainText>
-          </GroupButton>
+          <MainText size={SIZE.EXTRA_LARGE} fontSize={26}>
+            {t_header(MAIN_HEADER_ID.MEMBER)}
+          </MainText>
         </MobileTitle>
         <Button
           text={t_button('addMember')}
@@ -159,17 +163,11 @@ const MainMemberHeaderView = ({
           width={'auto'}
           fontWeight={500}
           fontSize={16}
-          height={35}
-          icon={
-            <SvgIcon
-              svg={Svg.Plus}
-              color={isMobile ? MAIN.DEFAULT : WHITE}
-              width={2}
-              size={20}
-            />
-          }
-          backgroundColor={isMobile ? WHITE : MAIN.DEFAULT}
-          color={isMobile ? MAIN.DEFAULT : WHITE}
+          height={isMobile ? 48 : 35}
+          borderRadius={isMobile ? 10 : 5}
+          icon={<SvgIcon svg={Svg.Plus} color={WHITE} width={2} size={20} />}
+          backgroundColor={MAIN.DEFAULT}
+          color={WHITE}
         />
       </HeaderTopContainer>
       {/* 그룹 필터링 팝업 */}
@@ -196,6 +194,7 @@ const MainMemberHeaderView = ({
             headerTitle={t_title('memberRegister')}
             headerDescription={t_description('memberRegisterHeader')}
             doneDisabled={
+              isSaving ||
               !getIsWellFormedName(targetMember.name) ||
               !getIsWellFormedPhone(targetMember.mobilePhone)
             }
@@ -207,23 +206,26 @@ const MainMemberHeaderView = ({
         </DesktopRegister>
       )}
       {/* 모바일 교인 추가*/}
-      <MobileRegister>
-        <SlidePopup
-          isShow={isRegisterShown}
-          onClickClose={onClickClose}
-          onClickCancel={onClickClose}
-          onClickDone={onClickSave}
-          headerTitle={t_title('memberRegister')}
-          cancelText={t_button('cancel')}
-          doneText={t_button('save')}
-          doneDisabled={
-            !getIsWellFormedName(targetMember.name) ||
-            !getIsWellFormedPhone(targetMember.mobilePhone)
-          }
-        >
-          <AddMember onChangeProfileImage={onChangeProfileImage} />
-        </SlidePopup>
-      </MobileRegister>
+      {isMobile && isRegisterShown && (
+        <MobileRegister>
+          <SlidePopup
+            isShow={isRegisterShown}
+            onClickClose={onClickClose}
+            onClickCancel={onClickClose}
+            onClickDone={onClickSave}
+            headerTitle={t_title('memberRegister')}
+            cancelText={t_button('cancel')}
+            doneText={t_button('save')}
+            doneDisabled={
+              isSaving ||
+              !getIsWellFormedName(targetMember.name) ||
+              !getIsWellFormedPhone(targetMember.mobilePhone)
+            }
+          >
+            <AddMember onChangeProfileImage={onChangeProfileImage} />
+          </SlidePopup>
+        </MobileRegister>
+      )}
     </HeaderContainer>
   );
 };

@@ -23,6 +23,13 @@ type MemberVisitationListProps = { isPopup?: boolean };
 
 const MemberVisitationList = ({ isPopup }: MemberVisitationListProps) => {
   const t_popup = useScopedI18n('popup');
+  const m = useScopedI18n('mobileVisits');
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const busy = useRef(false);
+  const saving = useRef(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const generation = useRef(0);
   const dispatch = useDispatch<AppDispatch>();
   const { churchId } = useSelector((state: RootState) => state.church);
   const { targetMember } = useSelector(
@@ -70,7 +77,13 @@ const MemberVisitationList = ({ isPopup }: MemberVisitationListProps) => {
   const onClickOpenModal = (visitation?: Visitation) => {
     setIsModalShown(true);
     if (visitation) {
-      dispatch(setTargetVisitation(visitation));
+      dispatch(
+        setTargetVisitation({
+          ...visitation,
+          receiverIds:
+            visitation.reports?.map((report) => report.receiver.id) || [],
+        })
+      );
     } else {
       dispatch(
         setTargetVisitation({
@@ -84,6 +97,7 @@ const MemberVisitationList = ({ isPopup }: MemberVisitationListProps) => {
 
   // 심방 추가 닫기
   const onClickCloseModal = async () => {
+    if (saving.current) return;
     setIsModalShown(false);
     if (
       !targetVisitation.id ||
@@ -106,6 +120,9 @@ const MemberVisitationList = ({ isPopup }: MemberVisitationListProps) => {
 
   // 가족 추가 완료 버튼
   const onClickAddDone = async () => {
+    if (saving.current) return;
+    saving.current = true;
+    setIsSaving(true);
     try {
       // 수정
       if (
@@ -119,6 +136,7 @@ const MemberVisitationList = ({ isPopup }: MemberVisitationListProps) => {
             status: targetVisitation.status || undefined,
             title: targetVisitation.title || undefined,
             inChargeId: targetVisitation.inChargeId || undefined,
+            memberIds: targetVisitation.members.map((member) => member.id),
             startDate:
               getFullStringFromDate(
                 getDateFromDateString(targetVisitation.startDate)
@@ -220,6 +238,7 @@ const MemberVisitationList = ({ isPopup }: MemberVisitationListProps) => {
       dispatch(setIsToastShown(true));
       dispatch(setToastText(t_popup('saveComplete')));
       dispatch(setToastBackgroundColor(BLACK));
+      setIsModalShown(false);
     } catch (error) {
       if (error instanceof Error) {
         dispatch(setToastText(error.message));
@@ -229,7 +248,8 @@ const MemberVisitationList = ({ isPopup }: MemberVisitationListProps) => {
         setThrownError(new Error(String(error)));
       }
     } finally {
-      setIsModalShown(false);
+      saving.current = false;
+      setIsSaving(false);
     }
   };
 
@@ -250,8 +270,13 @@ const MemberVisitationList = ({ isPopup }: MemberVisitationListProps) => {
   };
 
   const onCloseVisitation = () => {
+    if (saving.current) return;
+    if (isModalShown) {
+      void onClickCloseModal();
+      return;
+    }
     setIsInformationShown(false);
-    setTargetVisitation(DEFAULT_VISITATION);
+    dispatch(setTargetVisitation(DEFAULT_VISITATION));
   };
 
   // 업무 삭제하기
@@ -274,94 +299,77 @@ const MemberVisitationList = ({ isPopup }: MemberVisitationListProps) => {
   };
 
   const LIMIT = 20;
-  const fetchVisitations = async () => {
+  const fetchVisitations = async (
+    nextPage = page,
+    version = generation.current
+  ) => {
+    if (!targetMember.id || busy.current || (nextPage > 1 && !hasMore)) return;
+    busy.current = true;
+    setIsLoading(true);
+    setLoadError(false);
     try {
-      if (targetMember.id && hasMore) {
-        const response = await visitationsApi.getVisitations({
-          churchId,
-          memberId: targetMember.id,
-          take: LIMIT,
-          page,
-        });
-
-        const newVisitations = response.data.data;
-
-        // 항상 기존 배열에 추가 (중복 방지)
-        setVisitations((prev) => {
-          if (!prev || prev.length === 0) {
-            return newVisitations;
-          }
-
-          const existingIds = new Set(prev.map((m) => m.id));
-          const merged = [...prev];
-          for (const v of visitations) {
-            if (!existingIds.has(v.id)) merged.push(v);
-          }
-          return merged;
-        });
-
-        setHasMore(response.data.hasMore);
-        setPage(page + 1);
-      }
-    } catch (error) {
-      if (error instanceof Error) {
-        dispatch(setToastText(error.message));
-        dispatch(setToastBackgroundColor(DESTRUCTIVE.DEFAULT));
-        dispatch(setIsToastShown(true));
-      } else {
-        setThrownError(new Error(String(error)));
+      const response = await visitationsApi.getVisitations({
+        churchId,
+        memberId: targetMember.id,
+        take: LIMIT,
+        page: nextPage,
+      });
+      if (generation.current !== version) return;
+      const next: Visitation[] = response.data.data || [];
+      setVisitations((prev) =>
+        nextPage === 1
+          ? next
+          : [
+              ...prev,
+              ...next.filter((v) => !prev.some((old) => old.id === v.id)),
+            ]
+      );
+      setHasMore(response.data.hasMore ?? next.length === LIMIT);
+      setPage(nextPage + 1);
+    } catch {
+      if (generation.current === version) setLoadError(true);
+    } finally {
+      if (generation.current === version) {
+        busy.current = false;
+        setIsLoading(false);
       }
     }
   };
-
   useEffect(() => {
-    fetchVisitations();
-  }, [targetMember]);
-
-  // Reset list and page when targetMember changes
-  useEffect(() => {
+    const version = ++generation.current;
+    busy.current = false;
     setVisitations([]);
     setPage(1);
     setHasMore(true);
-  }, [targetMember]);
-
-  // Infinite scroll: use onScroll handler instead of event listener
-  const onScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    if (!hasMore) return;
-    const div = e.currentTarget;
-    if (!div) return;
-
-    // 바닥 근처이면 다음 페이지 로드
-    if (div.scrollHeight - div.scrollTop <= div.clientHeight + 10) {
-      fetchVisitations();
-    }
+    void fetchVisitations(1, version);
+    return () => {
+      generation.current++;
+    };
+  }, [targetMember.id, churchId]);
+  const onScroll = (event: React.UIEvent<HTMLDivElement>) => {
+    const div = event.currentTarget;
+    if (div.scrollHeight - div.scrollTop <= div.clientHeight + 10)
+      void fetchVisitations();
   };
 
-  const onChangeStatus = (status: TASK_STATUS) => {
+  const onChangeStatus = async (status: TASK_STATUS) => {
+    if (saving.current) return;
+    saving.current = true;
     try {
-      visitationsApi
-        .editVisitation(
-          { churchId, visitationId: targetVisitation.id },
-          { status }
-        )
-        .then((response) => {
-          const newVisitation = response.data.data;
-
-          dispatch(
-            setTargetVisitation({
-              ...targetVisitation,
-              status,
-            })
-          );
-
-          const newVisitations = visitations.map((v) => {
-            return v.id !== newVisitation.id ? v : { ...v, status };
-          });
-
-          setVisitations(newVisitations);
-        });
-    } catch (error) {
-      setThrownError(error instanceof Error ? error : new Error(String(error)));
+      await visitationsApi.editVisitation(
+        { churchId, visitationId: targetVisitation.id },
+        { status }
+      );
+      dispatch(setTargetVisitation({ ...targetVisitation, status }));
+      setVisitations((prev) =>
+        prev.map((v) => (v.id === targetVisitation.id ? { ...v, status } : v))
+      );
+    } catch {
+      dispatch(setToastText(m('saveFailed')));
+      dispatch(setToastBackgroundColor(DESTRUCTIVE.DEFAULT));
+      dispatch(setIsToastShown(true));
+    } finally {
+      saving.current = false;
     }
   };
 
@@ -390,7 +398,7 @@ const MemberVisitationList = ({ isPopup }: MemberVisitationListProps) => {
     scrollRef,
     isModalShown,
     isInformationShown,
-    isSaveEnabled,
+    isSaveEnabled: isSaveEnabled && !isSaving,
     isPopupShown,
     visitations,
     isPopup,
@@ -404,6 +412,12 @@ const MemberVisitationList = ({ isPopup }: MemberVisitationListProps) => {
     onClickDelete,
     onScroll,
     onChangeStatus,
+    isLoading,
+    loadError,
+    hasMore,
+    onLoadMore: () => {
+      void fetchVisitations();
+    },
   };
 
   return (

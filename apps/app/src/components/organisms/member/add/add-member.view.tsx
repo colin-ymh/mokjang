@@ -1,4 +1,6 @@
 import React, { ChangeEvent } from 'react';
+import { useIsMobile } from '@/hooks/window/window';
+import MobileMemberForm from '@/components/molecules/member/mobile-member-form';
 import styled from 'styled-components';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../../redux/store';
@@ -194,7 +196,7 @@ type AddMemberViewProps = {
   onClickGroupClose: () => void;
 };
 
-const AddMemberView = ({
+const DesktopAddMemberView = ({
   onChangeName,
   onChangeMobilePhone,
   onChangeProfileImage,
@@ -562,4 +564,13 @@ const AddMemberView = ({
 };
 
 // @ts-ignore
+const AddMemberView = (props: AddMemberViewProps) => {
+  const isMobile = useIsMobile();
+  return isMobile ? (
+    <MobileMemberForm {...props} isEdit={false} />
+  ) : (
+    <DesktopAddMemberView {...props} />
+  );
+};
+
 export default AddMemberView;

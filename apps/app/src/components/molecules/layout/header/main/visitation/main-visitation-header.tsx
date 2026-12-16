@@ -5,7 +5,7 @@ import {
   getIsWellFormedTitle,
   usePageRouter,
 } from '@mokjang/utils';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../../../../../redux/store';
 import { setTargetVisitation } from '../../../../../../redux/reducers/target/target-visitation-reducer';
@@ -46,6 +46,8 @@ const MainVisitationHeader = ({}: MainVisitationHeaderProps) => {
   const [isAddVisitationOpened, setIsAddVisitationOpened] =
     useState<boolean>(false);
 
+  const saving = useRef(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [isSaveEnabled, setIsSaveEnabled] = useState<boolean>(false);
 
   // 헤더 탭바 이벤트
@@ -59,11 +61,15 @@ const MainVisitationHeader = ({}: MainVisitationHeaderProps) => {
   };
 
   const onClickCloseModal = () => {
+    if (saving.current) return;
     setIsAddVisitationOpened(false);
     dispatch(setTargetVisitation(DEFAULT_VISITATION));
   };
 
   const onClickSaveVisitation = async () => {
+    if (saving.current) return;
+    saving.current = true;
+    setIsSaving(true);
     try {
       await visitationsApi
         .createVisitation(
@@ -104,6 +110,9 @@ const MainVisitationHeader = ({}: MainVisitationHeaderProps) => {
       } else {
         setThrownError(new Error(String(error)));
       }
+    } finally {
+      saving.current = false;
+      setIsSaving(false);
     }
   };
 
@@ -129,7 +138,7 @@ const MainVisitationHeader = ({}: MainVisitationHeaderProps) => {
   }, [targetVisitation]);
 
   const props = {
-    isSaveEnabled,
+    isSaveEnabled: isSaveEnabled && !isSaving,
     isAddVisitationOpened,
     onClickHeaderBar,
     onClickAddVisitation,

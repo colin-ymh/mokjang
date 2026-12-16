@@ -227,136 +227,66 @@ const AddVisitation = ({ isEdit = false }: AddVisitationProps) => {
     );
   };
 
-  /* ── Visited Members ── */
+  const toItems = (members: Member[]): MemberDropdownType[] =>
+    members.map((member) => ({
+      value: member.id,
+      title: member.name,
+      profileImage: member.profileImageUrl,
+      officer: member.officer?.name || BLANK,
+    }));
   const [visitedMembers, setVisitedMembers] = useState<MemberDropdownType[]>(
-    []
+    () => toItems(targetVisitation.members || [])
   );
-
-  useEffect(() => {
-    if (targetVisitation.members) {
-      setVisitedMembers(
-        targetVisitation.members.map((m) => ({
-          value: m.id,
-          title: m.name,
-          officer: m.officer?.name || BLANK,
-          profileImage: m.profileImageUrl || BLANK,
-        }))
-      );
-
-      // const memberIds = targetVisitation.members.map((member) => {
-      //   return member.id;
-      // });
-      //
-      // dispatch(
-      //   setTargetVisitation({ ...targetVisitation, memberIds: memberIds })
-      // );
-    } else {
-      setVisitedMembers([]);
-    }
-  }, [targetVisitation.id]);
-
-  useEffect(() => {
-    const newMembers = visitedMembers.map((member) => {
-      return {
-        id: member.value,
-        name: member.title,
-        officer: { id: BLANK, name: member.officer || BLANK },
-        profileImageUrl: member.profileImage || BLANK,
-      } as Member;
-    });
-
+  const onChangeVisitedMembers = (values: MemberDropdownType[]) => {
+    setVisitedMembers(values);
     dispatch(
       setTargetVisitation({
         ...targetVisitation,
-        members: newMembers,
+        members: values.map(
+          (value) =>
+            ({
+              id: value.value,
+              name: value.title,
+              profileImageUrl: value.profileImage || BLANK,
+              officer: { id: BLANK, name: value.officer || BLANK },
+            }) as Member
+        ),
       })
     );
-  }, [visitedMembers]);
-
-  const onChangeVisitedMembers = (values: MemberDropdownType[]) => {
-    setVisitedMembers(values);
   };
-
-  const onClickDeleteVisitedMember = (memberId: string) => {
-    const newVisitedMembers = visitedMembers.filter(
-      (m) => m.value !== memberId
+  const onClickDeleteVisitedMember = (id: string) =>
+    onChangeVisitedMembers(
+      visitedMembers.filter((member) => member.value !== id)
     );
-    setVisitedMembers(newVisitedMembers);
-  };
 
-  /* ── Instructor ── */
-  const [inCharge, setInCharge] = useState<MemberDropdownType[]>([]);
-
-  useEffect(() => {
-    if (targetVisitation.inChargeId) {
-      setInCharge([
-        {
-          value: targetVisitation.inCharge.id,
-          title: targetVisitation.inCharge.name,
-          officer: targetVisitation.inCharge?.officer?.name || BLANK,
-        },
-      ]);
-    } else {
-      setInCharge([]);
-    }
-  }, [targetVisitation.id]);
-
+  const [inCharge, setInCharge] = useState<MemberDropdownType[]>(() =>
+    targetVisitation.inChargeId && targetVisitation.inCharge
+      ? toItems([targetVisitation.inCharge])
+      : []
+  );
   const onChangeInCharge = (values: MemberDropdownType[]) => {
     setInCharge(values);
     dispatch(
       setTargetVisitation({
         ...targetVisitation,
-        inChargeId: values[0] ? values[0].value : BLANK,
+        inChargeId: values[0]?.value || BLANK,
       })
     );
   };
-
-  /* ── Receivers ── */
-  const [receivers, setReceivers] = useState<MemberDropdownType[]>([]);
-
-  useEffect(() => {
-    if (targetVisitation.reports) {
-      const newReceivers = targetVisitation.reports.map((report) => {
-        return {
-          value: report.receiver.id,
-          title: report.receiver.name,
-          officer: report.receiver?.officer?.name || BLANK,
-        };
-      });
-      setReceivers(newReceivers);
-
-      const receiverIds = targetVisitation.reports.map((report) => {
-        return report.receiver.id;
-      });
-
-      dispatch(
-        setTargetVisitation({ ...targetVisitation, receiverIds: receiverIds })
-      );
-    } else {
-      setReceivers([]);
-    }
-  }, [targetVisitation.reports]);
-
+  const [receivers, setReceivers] = useState<MemberDropdownType[]>(() =>
+    toItems(targetVisitation.reports?.map((report) => report.receiver) || [])
+  );
   const onChangeReceivers = (values: MemberDropdownType[]) => {
     setReceivers(values);
     dispatch(
       setTargetVisitation({
         ...targetVisitation,
-        receiverIds: values.map((v) => v.value),
+        receiverIds: values.map((value) => value.value),
       })
     );
   };
-
-  const onClickDeleteReceiver = (receiverId: string) => {
-    const newReceivers = receivers.filter((r) => r.value !== receiverId);
-    setReceivers(newReceivers);
-    dispatch(
-      setTargetVisitation({
-        ...targetVisitation,
-        receiverIds: newReceivers.map((r) => r.value),
-      })
-    );
-  };
+  const onClickDeleteReceiver = (id: string) =>
+    onChangeReceivers(receivers.filter((member) => member.value !== id));
 
   /** content/pray 입력 핸들러 */
   const onChangeContent = (content: string, delta: any, source: string) => {

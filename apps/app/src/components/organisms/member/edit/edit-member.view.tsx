@@ -1,16 +1,36 @@
 import React, { ChangeEvent } from 'react';
+import { useIsMobile } from '@/hooks/window/window';
+import MobileMemberForm from '@/components/molecules/member/mobile-member-form';
 import styled from 'styled-components';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/redux/store';
 
 import { useI18n, useScopedI18n } from '../../../../../locales/client';
-import { BAPTISM, BLANK, GENDER, GRAY, MARRIAGE, SIZE, } from '@mokjang/constants';
+import {
+  BAPTISM,
+  BLANK,
+  GENDER,
+  GRAY,
+  MARRIAGE,
+  SIZE,
+} from '@mokjang/constants';
 import { DropdownValueType } from '../../../atoms/common/dropdown/dropdown-item';
-import { CheckButton, LabelInput, MainText, PopupHeaderBar, } from '@mokjang/components';
+import {
+  CheckButton,
+  LabelInput,
+  MainText,
+  PopupHeaderBar,
+} from '@mokjang/components';
 import LabelDropdown from '../../../atoms/common/dropdown/label-dropdown';
 import LabelRadioButton from '../../../atoms/common/radio-button/label-radio-button';
-import { useGenderRadioButtonItems, useLunarSolarRadioButtonItems, } from '@/hooks/radio-button/radio-button-items';
-import { useBaptismDropdownItems, useMarriageDropdownItems, } from '@/hooks/dropdown/dropdown-items';
+import {
+  useGenderRadioButtonItems,
+  useLunarSolarRadioButtonItems,
+} from '@/hooks/radio-button/radio-button-items';
+import {
+  useBaptismDropdownItems,
+  useMarriageDropdownItems,
+} from '@/hooks/dropdown/dropdown-items';
 import VehicleNumberInput from '../../../atoms/register/vehicle-number-input';
 import CustomDatePicker from '../../../../vendor/date-picker/custom-date-picker';
 import { getDateFromDateString, getFormattedPhone } from '@mokjang/utils';
@@ -113,7 +133,7 @@ type AddMemberViewProps = {
   onChangeRegisteredAt: (date: Date | null) => void;
 };
 
-const EditMemberView = ({
+const DesktopEditMemberView = ({
   headerBarId,
   onChangeHeader,
   onChangeName,
@@ -426,5 +446,13 @@ const EditMemberView = ({
   );
 };
 
-// @ts-ignore
+const EditMemberView = (props: AddMemberViewProps) => {
+  const isMobile = useIsMobile();
+  return isMobile ? (
+    <MobileMemberForm {...props} isEdit={true} />
+  ) : (
+    <DesktopEditMemberView {...props} />
+  );
+};
+
 export default EditMemberView;

@@ -1,4 +1,6 @@
 import React from 'react';
+import { useIsMobile } from '@/hooks/window/window';
+import MobileMemberProfileHeader from './mobile-member-profile-header';
 import styled from 'styled-components';
 import { MainTag, MainText, ProfileImage } from '@mokjang/components';
 import {
@@ -63,6 +65,7 @@ const TagContainer = styled.div`
 type MemberInformationHeaderViewProps = {};
 
 const MemberInformationHeaderView = ({}: MemberInformationHeaderViewProps) => {
+  const isMobile = useIsMobile();
   const pathname = usePathname();
   const basePath = pathname.split('/')[1] as LOCALE;
 
@@ -71,6 +74,7 @@ const MemberInformationHeaderView = ({}: MemberInformationHeaderViewProps) => {
   const { targetMember } = useSelector(
     (state: RootState) => state.targetMember
   );
+  if (isMobile) return <MobileMemberProfileHeader />;
   return (
     <>
       <InformationHeader>
