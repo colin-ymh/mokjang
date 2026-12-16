@@ -1,4 +1,46 @@
 export default {
+  'mobileAttendance.dateHint': '{day} 예배 날짜를 선택하세요.',
+  'mobileAttendance.invalidDate': '{day} 예배 날짜를 선택해 주세요.',
+  'mobileAttendance.sessionFailed':
+    '예배 회차를 불러오지 못했습니다. 예배 날짜와 연결·권한을 확인해 주세요.',
+
+  'mobileAttendance.title': '출석 입력',
+  'mobileAttendance.intro':
+    '예배와 날짜, 내 그룹을 고른 뒤 명단을 위에서부터 입력하세요.',
+  'mobileAttendance.worship': '예배',
+  'mobileAttendance.date': '날짜',
+  'mobileAttendance.group': '그룹',
+  'mobileAttendance.chooseWorship': '입력할 예배 선택',
+  'mobileAttendance.chooseGroup': '내 그룹 선택',
+  'mobileAttendance.allGroups': '전체 그룹',
+  'mobileAttendance.noGroup': '소속 그룹 없음',
+  'mobileAttendance.start': '출석 입력 시작',
+  'mobileAttendance.loadingOptions': '예배를 불러오는 중…',
+  'mobileAttendance.optionsFailed':
+    '예배를 불러오지 못했습니다. 연결과 조회 권한을 확인해 주세요.',
+  'mobileAttendance.nameOrder': '이름순',
+  'mobileAttendance.loaded': '불러온 {count}명',
+  'mobileAttendance.roster': '출석 명단',
+  'mobileAttendance.present': '출석',
+  'mobileAttendance.absent': '결석',
+  'mobileAttendance.loading': '명단을 불러오는 중…',
+  'mobileAttendance.loadFailed':
+    '명단을 불러오지 못했습니다. 연결과 조회 권한을 확인해 주세요.',
+  'mobileAttendance.empty':
+    '선택한 예배·날짜·그룹의 출석 대상자가 없습니다. 선택 조건을 확인해 주세요.',
+  'mobileAttendance.retry': '다시 시도',
+  'mobileAttendance.loadMore': '다음 명단 불러오기',
+  'mobileAttendance.noteHint':
+    '출석·결석은 바로 저장돼요. 이름을 누르면 메모를 남길 수 있어요.',
+  'mobileAttendance.end': '명단을 모두 불러왔습니다.',
+  'mobileAttendance.hasNote': '메모 있음',
+  'mobileAttendance.statusFor': '{name} 출석 상태',
+  'mobileAttendance.saving': '저장 중…',
+  'mobileAttendance.saved': '저장됨',
+  'mobileAttendance.saveFailed':
+    '저장하지 못했습니다. 이전 기록을 유지합니다. 권한과 연결을 확인한 뒤 다시 시도해 주세요.',
+  'mobileAttendance.noteFor': '{name} 출석 메모',
+  'mobileAttendance.saveNote': '메모 저장',
   'error.loginFailed':
     '로그인하지 못했습니다. 입력 정보와 서버 연결을 확인한 뒤 다시 시도해주세요.',
   none: '없음',

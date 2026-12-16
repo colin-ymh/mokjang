@@ -12,6 +12,7 @@ import { getDateFromDateString, getDateStringFromDate } from '@mokjang/utils';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/redux/store';
 import { Svg } from '@mokjang/assets';
+import { useIsMobile } from '@/hooks/window/window';
 
 const HeaderContainer = styled.div`
   display: flex;
@@ -74,6 +75,8 @@ const MainAttendanceHeaderView = ({
   const t_header = useScopedI18n('header');
   const t_button = useScopedI18n('button');
   const t_title = useScopedI18n('title');
+  const t_mobile = useScopedI18n('mobileAttendance');
+  const isMobile = useIsMobile();
 
   const { targetWorshipSessionWorship, targetWorshipSession } = useSelector(
     (state: RootState) => state.targetWorshipSession
@@ -111,7 +114,11 @@ const MainAttendanceHeaderView = ({
       <WrappedPagePopup
         isShow={isSessionShown}
         onClickClose={onClickSessionClose}
-        headerTitle={`${targetWorshipSessionWorship.title} ${t_title('attendanceInformation')} (${getDateStringFromDate(getDateFromDateString(targetWorshipSession.sessionDate))})`}
+        headerTitle={
+          isMobile
+            ? t_mobile('title')
+            : `${targetWorshipSessionWorship.title} ${t_title('attendanceInformation')} (${getDateStringFromDate(getDateFromDateString(targetWorshipSession.sessionDate))})`
+        }
         rightButtonShown={false}
         stageTwoTop={40}
       >

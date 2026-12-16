@@ -1,4 +1,46 @@
 export default {
+  'mobileAttendance.dateHint': 'Choose a {day} service date.',
+  'mobileAttendance.invalidDate': 'Please choose a {day} service date.',
+  'mobileAttendance.sessionFailed':
+    'Could not load the service session. Check its date, connection and permission.',
+
+  'mobileAttendance.title': 'Take attendance',
+  'mobileAttendance.intro':
+    'Choose a service, date and group, then work down the roster.',
+  'mobileAttendance.worship': 'Service',
+  'mobileAttendance.date': 'Date',
+  'mobileAttendance.group': 'Group',
+  'mobileAttendance.chooseWorship': 'Choose a service',
+  'mobileAttendance.chooseGroup': 'Choose your group',
+  'mobileAttendance.allGroups': 'All groups',
+  'mobileAttendance.noGroup': 'No group assigned',
+  'mobileAttendance.start': 'Start taking attendance',
+  'mobileAttendance.loadingOptions': 'Loading services…',
+  'mobileAttendance.optionsFailed':
+    'Could not load services. Check your connection and viewing permission.',
+  'mobileAttendance.nameOrder': 'Name order',
+  'mobileAttendance.loaded': '{count} people loaded',
+  'mobileAttendance.roster': 'Attendance roster',
+  'mobileAttendance.present': 'Present',
+  'mobileAttendance.absent': 'Absent',
+  'mobileAttendance.loading': 'Loading roster…',
+  'mobileAttendance.loadFailed':
+    'Could not load the roster. Check your connection and viewing permission.',
+  'mobileAttendance.empty':
+    'No attendees for this service, date and group. Check your selection.',
+  'mobileAttendance.retry': 'Try again',
+  'mobileAttendance.loadMore': 'Load next people',
+  'mobileAttendance.noteHint':
+    'Present and absent save immediately. Select a name to add a note.',
+  'mobileAttendance.end': 'Everyone has been loaded.',
+  'mobileAttendance.hasNote': 'Has a note',
+  'mobileAttendance.statusFor': 'Attendance for {name}',
+  'mobileAttendance.saving': 'Saving…',
+  'mobileAttendance.saved': 'Saved',
+  'mobileAttendance.saveFailed':
+    'Could not save. The previous record is kept. Check permission and connection, then retry.',
+  'mobileAttendance.noteFor': 'Attendance note for {name}',
+  'mobileAttendance.saveNote': 'Save note',
   'error.loginFailed':
     'Unable to sign in. Check your details and server connection, then try again.',
   none: 'None',

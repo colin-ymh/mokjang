@@ -18,6 +18,8 @@ import {
   setTargetWorshipSessionWorship,
 } from '@/redux/reducers/target/target-worship-session-reducer';
 import AttendanceInformationView from './attendance-information.view';
+import { useIsMobile } from '@/hooks/window/window';
+import MobileAttendance from '../mobile/mobile-attendance';
 import {
   fetchWorshipAttendances,
   setWorshipAttendanceCursor,
@@ -47,7 +49,9 @@ type AttendanceInformationProps = {
   scrollRef: RefObject<HTMLDivElement>;
 };
 
-const AttendanceInformation = ({ scrollRef }: AttendanceInformationProps) => {
+const DesktopAttendanceInformation = ({
+  scrollRef,
+}: AttendanceInformationProps) => {
   const t_popup = useScopedI18n('popup');
   const dispatch = useDispatch<AppDispatch>();
 
@@ -377,6 +381,15 @@ const AttendanceInformation = ({ scrollRef }: AttendanceInformationProps) => {
     <>
       <AttendanceInformationView {...props} />
     </>
+  );
+};
+
+const AttendanceInformation = (props: AttendanceInformationProps) => {
+  const isMobile = useIsMobile();
+  return isMobile ? (
+    <MobileAttendance />
+  ) : (
+    <DesktopAttendanceInformation {...props} />
   );
 };
 

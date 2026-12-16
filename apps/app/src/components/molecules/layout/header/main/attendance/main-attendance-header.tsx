@@ -13,7 +13,13 @@ import {
   setIsToastShown,
   setToastText,
 } from '../../../../../../redux/reducers/toast-popup-reducer';
-import { usePageRouter } from '@mokjang/utils';
+import { getDateStringFromDate, usePageRouter } from '@mokjang/utils';
+import { useIsMobile } from '@/hooks/window/window';
+import {
+  setWorshipEnrollmentFilter,
+  fetchWorshipSessionCheckStatus,
+} from '@/redux/reducers/filter/worship-enrollment-filter-reducer';
+import { fetchWorshipStatistic } from '@/redux/reducers/target/target-worship-reducer';
 
 type MainAttendanceHeaderProps = {};
 
@@ -22,8 +28,12 @@ const MainAttendanceHeader = ({}: MainAttendanceHeaderProps) => {
   const worshipSessionsApi = new WorshipSessionsApi(false);
 
   const router = usePageRouter();
+  const isMobile = useIsMobile();
 
   const { churchId } = useSelector((state: RootState) => state.church);
+  const { worshipEnrollmentFilter } = useSelector(
+    (state: RootState) => state.worshipEnrollmentFilter
+  );
 
   const { targetWorship, targetWorshipGroup } = useSelector(
     (state: RootState) => state.targetWorship
@@ -37,6 +47,19 @@ const MainAttendanceHeader = ({}: MainAttendanceHeaderProps) => {
   }
 
   const onClickSessionOpen = async () => {
+    if (isMobile) {
+      dispatch(
+        setTargetWorshipSession({
+          ...DEFAULT_WORSHIP_SESSION,
+          worshipId: targetWorship.id,
+          sessionDate: getDateStringFromDate(new Date()),
+        })
+      );
+      dispatch(setTargetWorshipSessionGroup(targetWorshipGroup));
+      dispatch(setTargetWorshipSessionWorship(targetWorship));
+      setIsSessionShown(true);
+      return;
+    }
     try {
       const response = await worshipSessionsApi.getWorshipSession({
         churchId,
@@ -62,6 +85,13 @@ const MainAttendanceHeader = ({}: MainAttendanceHeaderProps) => {
   const onClickSessionClose = () => {
     setIsSessionShown(false);
     dispatch(setTargetWorshipSession(DEFAULT_WORSHIP_SESSION));
+    if (isMobile) {
+      // Reuse the existing filter-change path: reset pagination and reload the
+      // underlying attendance overview after editing the local mobile roster.
+      dispatch(setWorshipEnrollmentFilter({ ...worshipEnrollmentFilter }));
+      dispatch(fetchWorshipStatistic());
+      dispatch(fetchWorshipSessionCheckStatus());
+    }
   };
 
   const onClickGoBack = () => {
