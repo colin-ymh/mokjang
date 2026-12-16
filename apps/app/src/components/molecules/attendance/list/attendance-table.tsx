@@ -1,7 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/redux/store';
-import { ORDER_DIRECTION, WORSHIP_ENROLLMENT } from '@mokjang/constants';
+import {
+  DESTRUCTIVE,
+  ORDER_DIRECTION,
+  WORSHIP_ENROLLMENT,
+} from '@mokjang/constants';
 import {
   fetchWorshipSessionCheckStatus,
   setWorshipEnrollmentFilter,
@@ -19,6 +23,12 @@ import { WorshipSessionsApi } from '@/api/worship/worship-sessions.api';
 import { getDateStringFromDate } from '@mokjang/utils';
 import { useIsMobile } from '@/hooks/window/window';
 import { fetchWorshipStatistic } from '@/redux/reducers/target/target-worship-reducer';
+import {
+  setIsToastShown,
+  setToastBackgroundColor,
+  setToastText,
+} from '@/redux/reducers/toast-popup-reducer';
+import { useScopedI18n } from '../../../../../locales/client';
 
 export type AttendanceTableProps = {
   loadWorshipEnrollments: () => Promise<void>;
@@ -37,6 +47,7 @@ const AttendanceTable = ({
 }: AttendanceTableProps) => {
   const dispatch = useDispatch<AppDispatch>();
   const isMobile = useIsMobile();
+  const t = useScopedI18n('mobileAttendance');
 
   const worshipSessionsApi = new WorshipSessionsApi(false);
 
@@ -107,6 +118,16 @@ const AttendanceTable = ({
 
         setIsSessionShown(true);
       } catch (error) {
+        if (isMobile) {
+          dispatch(
+            setToastText(
+              error instanceof Error ? error.message : t('sessionFailed')
+            )
+          );
+          dispatch(setToastBackgroundColor(DESTRUCTIVE.DEFAULT));
+          dispatch(setIsToastShown(true));
+          return;
+        }
         setThrownError(
           error instanceof Error ? error : new Error(String(error))
         );

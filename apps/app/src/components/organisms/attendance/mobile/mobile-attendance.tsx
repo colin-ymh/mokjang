@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import styled from 'styled-components';
-import { ALL, GRAY, MAIN, RED, WHITE } from '@mokjang/constants';
+import { ALL, DAY, GRAY, MAIN, RED, WHITE } from '@mokjang/constants';
 import { Group, Worship, WORSHIP_ATTENDANCE_STATUS } from '@mokjang/models';
-import { getDateStringFromDate } from '@mokjang/utils';
+import {
+  getDateFromDateString,
+  getDateStringFromDate,
+  getDayConstantByIndex,
+} from '@mokjang/utils';
 import { RootState } from '@/redux/store';
 import { WorshipsApi } from '@/api/worship/worships.api';
-import { useScopedI18n, useCurrentLocale } from '../../../../../locales/client';
+import { useI18n, useScopedI18n } from '../../../../../locales/client';
 import {
   getLatestWorshipDate,
   isWorshipSessionDate,
@@ -186,7 +190,7 @@ const flattenGroups = (
 
 export default function MobileAttendance() {
   const t = useScopedI18n('mobileAttendance');
-  const locale = useCurrentLocale();
+  const common = useI18n();
   const { churchId, groups } = useSelector((state: RootState) => state.church);
   const initialWorship = useSelector(
     (state: RootState) => state.targetWorshipSession.targetWorshipSessionWorship
@@ -201,7 +205,9 @@ export default function MobileAttendance() {
   const [optionsAttempt, setOptionsAttempt] = useState(0);
   const [worshipId, setWorshipId] = useState(initialWorship.id);
   const [date, setDate] = useState(() => {
-    const selectedDate = initialSession.sessionDate?.slice(0, 10);
+    const selectedDate = initialSession.sessionDate
+      ? getDateStringFromDate(getDateFromDateString(initialSession.sessionDate))
+      : '';
     return initialSession.id &&
       selectedDate &&
       initialSession.worshipId === initialWorship.id &&
@@ -295,9 +301,7 @@ export default function MobileAttendance() {
   const validDate =
     !!selectedWorship && isWorshipSessionDate(date, selectedWorship.worshipDay);
   const weekday = selectedWorship
-    ? new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(
-        new Date(`${getLatestWorshipDate(selectedWorship.worshipDay)}T12:00:00`)
-      )
+    ? common(getDayConstantByIndex(selectedWorship.worshipDay) as DAY)
     : '';
   const canStart =
     !!selectedWorship &&

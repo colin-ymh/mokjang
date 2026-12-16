@@ -12,6 +12,7 @@ import {
 import { WorshipEnrollment, WORSHIP_ATTENDANCE_STATUS } from '@mokjang/models';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/redux/store';
+import { getDateFromDateString, getDateStringFromDate } from '@mokjang/utils';
 import { useScopedI18n } from '../../../../../locales/client';
 
 const Container = styled.section`
@@ -251,18 +252,22 @@ export default function MobileAttendanceOverview(props: Props) {
       <List>
         {props.enrollments.map((enrollment) => {
           const records = enrollment.worshipAttendances
+            .map((attendance) => ({
+              ...attendance,
+              date: getDateFromDateString(attendance.sessionDate),
+            }))
             .filter(
               (attendance) =>
-                attendance.sessionDate.slice(0, 10) >=
-                  filter.fromSessionDate.slice(0, 10) &&
-                attendance.sessionDate.slice(0, 10) <=
-                  filter.toSessionDate.slice(0, 10) &&
+                getDateStringFromDate(attendance.date) >=
+                  filter.fromSessionDate &&
+                getDateStringFromDate(attendance.date) <=
+                  filter.toSessionDate &&
                 (attendance.attendanceStatus ===
                   WORSHIP_ATTENDANCE_STATUS.PRESENT ||
                   attendance.attendanceStatus ===
                     WORSHIP_ATTENDANCE_STATUS.ABSENT)
             )
-            .sort((a, b) => b.sessionDate.localeCompare(a.sessionDate));
+            .sort((a, b) => b.date.getTime() - a.date.getTime());
           return (
             <Member key={enrollment.id}>
               <MemberHeader>
@@ -284,15 +289,9 @@ export default function MobileAttendanceOverview(props: Props) {
                         <Record>
                           <button
                             type="button"
-                            onClick={() =>
-                              props.onOpenSession(
-                                new Date(
-                                  `${attendance.sessionDate.slice(0, 10)}T12:00:00`
-                                )
-                              )
-                            }
+                            onClick={() => props.onOpenSession(attendance.date)}
                           >
-                            {attendance.sessionDate.slice(0, 10)}
+                            {getDateStringFromDate(attendance.date)}
                           </button>
                           <Status
                             $present={
