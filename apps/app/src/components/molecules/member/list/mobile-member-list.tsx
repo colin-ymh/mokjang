@@ -1,3 +1,4 @@
+import styled from 'styled-components';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -28,12 +29,21 @@ import {
   MobileButton,
   MobileDomain,
   MobileField,
+  MobilePickerTrigger,
   MobileForm,
   MobileHint,
   MobileMessage,
   MobileRecord,
   MobileToolbar,
 } from '../../common/mobile-domain.styles';
+
+const GroupFilterRow = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  margin: 20px 0;
+`;
 
 export default function MobileMemberList({
   onClickMemberItem,
@@ -95,16 +105,16 @@ export default function MobileMemberList({
           autoComplete="off"
         />
       </MobileField>
-      <MobileToolbar>
-        <MobileField style={{ flex: 1 }}>
+      <GroupFilterRow>
+        <MobileField>
           {t('group')}
-          <button
+          <MobilePickerTrigger
             type="button"
             aria-haspopup="dialog"
             onClick={() => setGroupOpen(true)}
           >
-            {groupName} ⌄
-          </button>
+            <span>{groupName}</span>
+          </MobilePickerTrigger>
         </MobileField>
         <MobileButton
           type="button"
@@ -115,7 +125,7 @@ export default function MobileMemberList({
         >
           {m('filters')}
         </MobileButton>
-      </MobileToolbar>
+      </GroupFilterRow>
       <MobileToolbar>
         <MobileHint aria-live="polite">
           {m('loadedCount', { count: members.length })}

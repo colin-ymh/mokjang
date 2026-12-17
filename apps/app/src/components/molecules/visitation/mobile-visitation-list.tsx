@@ -34,6 +34,7 @@ import {
   MobileButton,
   MobileDomain,
   MobileField,
+  MobilePickerTrigger,
   MobileForm,
   MobileGrid,
   MobileHint,
@@ -172,7 +173,7 @@ export default function MobileVisitationList({
       <MobileGrid>
         <MobileField>
           {t('inCharge')}
-          <button
+          <MobilePickerTrigger
             type="button"
             disabled={headerType === HEADER_BAR.MY}
             onClick={() => {
@@ -180,26 +181,28 @@ export default function MobileVisitationList({
               setManagerOpen(true);
             }}
           >
-            {headerType === HEADER_BAR.MY
-              ? m('myAssignments')
-              : filter[VISITATION.IN_CHARGE]?.name || m('allManagers')}{' '}
-            ⌄
-          </button>
+            <span>
+              {headerType === HEADER_BAR.MY
+                ? m('myAssignments')
+                : filter[VISITATION.IN_CHARGE]?.name || m('allManagers')}
+            </span>
+          </MobilePickerTrigger>
         </MobileField>
         <MobileField>
           {t('period')}
-          <button
+          <MobilePickerTrigger
             type="button"
             onClick={() => {
               setDraft(filter);
               setFilterOpen(true);
             }}
           >
-            {filter[VISITATION.FROM_DATE] || filter[VISITATION.TO_DATE]
-              ? m('customPeriod')
-              : m('allDates')}{' '}
-            ⌄
-          </button>
+            <span>
+              {filter[VISITATION.FROM_DATE] || filter[VISITATION.TO_DATE]
+                ? m('customPeriod')
+                : m('allDates')}
+            </span>
+          </MobilePickerTrigger>
         </MobileField>
       </MobileGrid>
       <MobileToolbar>
@@ -377,9 +380,14 @@ export default function MobileVisitationList({
             {headerType !== HEADER_BAR.MY && (
               <MobileField>
                 {t('inCharge')}
-                <button type="button" onClick={() => setManagerOpen(true)}>
-                  {draft[VISITATION.IN_CHARGE]?.name || m('allManagers')} ⌄
-                </button>
+                <MobilePickerTrigger
+                  type="button"
+                  onClick={() => setManagerOpen(true)}
+                >
+                  <span>
+                    {draft[VISITATION.IN_CHARGE]?.name || m('allManagers')}
+                  </span>
+                </MobilePickerTrigger>
               </MobileField>
             )}
           </MobileForm>

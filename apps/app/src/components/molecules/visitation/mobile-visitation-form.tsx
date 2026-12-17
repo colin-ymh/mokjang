@@ -12,6 +12,7 @@ import MobileMemberPicker from '../common/mobile-member-picker';
 import {
   MobileButton,
   MobileField,
+  MobilePickerTrigger,
   MobileForm,
   MobileGrid,
   MobileHint,
@@ -63,15 +64,16 @@ export default function MobileVisitationForm(props: AddVisitationViewProps) {
       </MobileField>
       <MobileField>
         {t('visitedMember')} *
-        <button
+        <MobilePickerTrigger
           type="button"
           aria-haspopup="dialog"
           onClick={() => setPickingMembers(true)}
         >
-          {props.visitedMembers.map((member) => member.title).join(' · ') ||
-            m('chooseMembers')}{' '}
-          ⌄
-        </button>
+          <span>
+            {props.visitedMembers.map((member) => member.title).join(' · ') ||
+              m('chooseMembers')}
+          </span>
+        </MobilePickerTrigger>
       </MobileField>
       {props.visitedMembers.length > 0 && (
         <div>
@@ -142,27 +144,29 @@ export default function MobileVisitationForm(props: AddVisitationViewProps) {
       </MobileGrid>
       <MobileField>
         {t('inCharge')} *
-        <button
+        <MobilePickerTrigger
           type="button"
           aria-haspopup="dialog"
           onClick={() => setPickingManager(true)}
         >
-          {props.inCharge.map((member) => member.title).join(' · ') ||
-            m('chooseManager')}{' '}
-          ⌄
-        </button>
+          <span>
+            {props.inCharge.map((member) => member.title).join(' · ') ||
+              m('chooseManager')}
+          </span>
+        </MobilePickerTrigger>
       </MobileField>
       <MobileField>
         {t('receiver')}
-        <button
+        <MobilePickerTrigger
           type="button"
           aria-haspopup="dialog"
           onClick={() => setPickingReceivers(true)}
         >
-          {props.receivers.map((member) => member.title).join(' · ') ||
-            m('chooseReceivers')}{' '}
-          ⌄
-        </button>
+          <span>
+            {props.receivers.map((member) => member.title).join(' · ') ||
+              m('chooseReceivers')}
+          </span>
+        </MobilePickerTrigger>
       </MobileField>
       <MobileHint>{m('optionalReceivers')}</MobileHint>
       <section>
