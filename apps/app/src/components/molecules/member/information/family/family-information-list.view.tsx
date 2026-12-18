@@ -21,7 +21,7 @@ import FamilyMemberItem from '../../../../atoms/member/information/family/family
 import useWindowSize from '../../../../../hooks/window/window';
 import EmptyList from '@/components/atoms/common/image/empty-list';
 import { useIsMobile } from '@/hooks/window/window';
-import { MobileHint } from '../../../common/mobile-domain.styles';
+import { MobileButton, MobileHint } from '../../../common/mobile-domain.styles';
 
 const ListContainer = styled.div<{ height: number }>`
   display: flex;
@@ -39,6 +39,16 @@ const FamilyListHeader = styled.div`
   display: flex;
   flex-direction: row;
   justify-content: space-between;
+  @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.5;
+    }
+  }
 `;
 
 const FamilyList = styled.div<{ height: number }>`
@@ -106,17 +116,29 @@ const FamilyInformationListView = ({
       <FamilyListHeader>
         <h2>{m('familyTab')}</h2>
         {/* 가족 추가 버튼*/}
-        <Button
-          width={'auto'}
-          text={t_button('addFamily')}
-          onClick={onClickOpenModal}
-          icon={
+        {isMobile ? (
+          <MobileButton type="button" onClick={onClickOpenModal}>
             <SvgIcon svg={Svg.Plus} color={MAIN.DEFAULT} width={2} size={18} />
-          }
-          height={isMobile ? 48 : 30}
-          backgroundColor={WHITE}
-          color={MAIN.DEFAULT}
-        />
+            {t_button('addFamily')}
+          </MobileButton>
+        ) : (
+          <Button
+            width={'auto'}
+            text={t_button('addFamily')}
+            onClick={onClickOpenModal}
+            icon={
+              <SvgIcon
+                svg={Svg.Plus}
+                color={MAIN.DEFAULT}
+                width={2}
+                size={18}
+              />
+            }
+            height={30}
+            backgroundColor={WHITE}
+            color={MAIN.DEFAULT}
+          />
+        )}
       </FamilyListHeader>
       <FamilyList ref={scrollRef} onScroll={onScroll} height={height - 400}>
         {familyMembers.length > 0 ? (

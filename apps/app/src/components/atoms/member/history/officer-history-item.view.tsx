@@ -59,6 +59,12 @@ const EditButtonContainer = styled.div`
   right: 0;
   @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
     position: static;
+    flex: none;
+    padding: 0;
+    button {
+      min-width: 48px;
+      white-space: nowrap;
+    }
   }
 `;
 

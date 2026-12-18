@@ -2,7 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import styled from 'styled-components';
 import { ALL, DAY, GRAY, MAIN, RED, WHITE } from '@mokjang/constants';
-import { Group, Worship, WORSHIP_ATTENDANCE_STATUS } from '@mokjang/models';
+import {
+  Group,
+  Worship,
+  WorshipAttendance,
+  WORSHIP_ATTENDANCE_STATUS,
+} from '@mokjang/models';
 import {
   getDateFromDateString,
   getDateStringFromDate,
@@ -142,6 +147,14 @@ const ListHeading = styled.div`
 const List = styled.ol`
   padding: 0;
   margin: 0;
+`;
+const GroupHeading = styled.li`
+  list-style: none;
+  padding: 12px 0;
+  border-bottom: 1px solid ${GRAY.LIGHT};
+  font-size: 14px;
+  font-weight: 600;
+  color: ${GRAY.EXTRA_DARK};
 `;
 const Message = styled.div<{ $error?: boolean }>`
   padding: 24px 0;
@@ -292,6 +305,24 @@ export default function MobileAttendance() {
   const absent = roster.attendances.filter(
     (item) => item.attendanceStatus === WORSHIP_ATTENDANCE_STATUS.ABSENT
   ).length;
+  const attendanceGroups = new Map<
+    string | undefined,
+    { name: string; attendances: WorshipAttendance[] }
+  >();
+  for (const attendance of roster.attendances) {
+    const group = attendance.worshipEnrollment.member.group;
+    const key = group?.id || undefined;
+    const existing = attendanceGroups.get(key);
+    if (existing) existing.attendances.push(attendance);
+    else
+      attendanceGroups.set(key, {
+        name:
+          groupOptions.find((option) => option.id === key)?.name ||
+          group?.name ||
+          t('noGroup'),
+        attendances: [attendance],
+      });
+  }
   const groupName =
     groupId === ALL
       ? t('allGroups')
@@ -418,21 +449,26 @@ export default function MobileAttendance() {
         <>
           <ListHeading>
             <h2>{groupName}</h2>
-            <span>{t('nameOrder')}</span>
+            <span>{t('groupOrder')}</span>
           </ListHeading>
           <Summary role="status">
             {t('loaded', { count: roster.attendances.length })} · {t('present')}{' '}
             {present} · {t('absent')} {absent}
           </Summary>
           <List aria-label={t('roster')}>
-            {roster.attendances.map((attendance) => (
-              <MobileAttendanceRow
-                key={attendance.id}
-                attendance={attendance}
-                state={roster.rowStates[attendance.id]}
-                save={roster.save}
-              />
-            ))}
+            {Array.from(attendanceGroups, ([key, group]) => [
+              <GroupHeading key={`group-${key ?? 'none'}`}>
+                {group.name}
+              </GroupHeading>,
+              ...group.attendances.map((attendance) => (
+                <MobileAttendanceRow
+                  key={attendance.id}
+                  attendance={attendance}
+                  state={roster.rowStates[attendance.id]}
+                  save={roster.save}
+                />
+              )),
+            ])}
           </List>
           {roster.loading && <Message role="status">{t('loading')}</Message>}
           {roster.loadError && (

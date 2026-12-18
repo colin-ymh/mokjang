@@ -35,6 +35,11 @@ const RowContainer = styled.div`
   align-items: center;
   position: relative;
   gap: 15px;
+  @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
+    gap: 8px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
 `;
 
 const DetailContainer = styled.div`
@@ -59,12 +64,23 @@ const DetailItem = styled.div`
   border-radius: 10px;
   background-color: ${GRAY.SUPER_LIGHT};
   position: relative;
+  @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
+    gap: 8px;
+    min-width: 0;
+    padding: 12px;
+    flex-wrap: wrap;
+  }
 `;
 
 const DetailContent = styled.div`
   display: flex;
   flex-direction: column;
   gap: 10px;
+  @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 `;
 
 const EditButtonContainer = styled.div`
@@ -76,6 +92,38 @@ const EditButtonContainer = styled.div`
   right: 30px;
   @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
     position: static;
+    flex: none;
+    padding: 0;
+    button {
+      min-width: 48px;
+      white-space: nowrap;
+    }
+  }
+`;
+
+const HistoryToggle = styled.button`
+  position: absolute;
+  right: 0;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  > svg {
+    position: static;
+    transform: rotate(0deg);
+  }
+  &[aria-expanded='true'] > svg {
+    transform: rotate(180deg);
+  }
+  @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
+    position: static;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
   }
 `;
 
@@ -149,7 +197,14 @@ const MinistryHistoryItem = ({
             />
           </EditButtonContainer>
         )}
-        <Chevron $isOpened={isOpened} onClick={onClickDetail} />
+        <HistoryToggle
+          type="button"
+          aria-expanded={isOpened}
+          aria-label={t('ministryDetailHistory')}
+          onClick={onClickDetail}
+        >
+          <Chevron $isOpened={isOpened} aria-hidden="true" />
+        </HistoryToggle>
       </RowContainer>
 
       <RowContainer>

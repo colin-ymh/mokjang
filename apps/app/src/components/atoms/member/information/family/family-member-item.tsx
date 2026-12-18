@@ -28,6 +28,15 @@ import { setTargetMember } from '@/redux/reducers/target/target-member-reducer';
 import Dropdown from '@/components/atoms/common/dropdown/dropdown';
 import { Svg } from '@mokjang/assets';
 
+const FamilyActions = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  padding-bottom: 12px;
+  min-width: 0;
+`;
+
 const ItemContainer = styled.div`
   display: flex;
   border-radius: 10px;
@@ -149,27 +158,29 @@ const FamilyMemberItem = ({
           </div>
           <span aria-hidden="true">›</span>
         </MobileRecord>
-        <MobileField>
-          {m('familyRelation')}
-          <select
-            value={familyMember.relation}
-            onChange={(e) =>
-              onChangeRelation(
-                familyMember.familyMemberId,
-                e.target.value as FAMILY
-              )
-            }
-          >
-            {familyRelationItems.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.title}
-              </option>
-            ))}
-          </select>
-        </MobileField>
-        <MobileButton type="button" $danger onClick={onClickDelete}>
-          {t_button('delete')}
-        </MobileButton>
+        <FamilyActions>
+          <MobileField>
+            {m('familyRelation')}
+            <select
+              value={familyMember.relation}
+              onChange={(e) =>
+                onChangeRelation(
+                  familyMember.familyMemberId,
+                  e.target.value as FAMILY
+                )
+              }
+            >
+              {familyRelationItems.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.title}
+                </option>
+              ))}
+            </select>
+          </MobileField>
+          <MobileButton type="button" $danger onClick={onClickDelete}>
+            {t_button('delete')}
+          </MobileButton>
+        </FamilyActions>
         <ConfirmPopup
           title={t_popup('deleteFamilyTitle')}
           body={t_popup('deleteFamilyBody')}

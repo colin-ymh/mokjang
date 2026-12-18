@@ -165,6 +165,10 @@ export const MobileButton = styled.button<{
   $danger?: boolean;
 }>`
   display: inline-flex;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   align-items: center;
   justify-content: center;
   gap: 8px;
@@ -223,6 +227,7 @@ export const MobileRecord = styled.button`
   padding: 22px 0;
   color: ${GRAY.EXTRA_DARK};
   text-align: left;
+  box-sizing: border-box;
   > div {
     flex: 1;
     min-width: 0;

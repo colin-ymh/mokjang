@@ -91,7 +91,7 @@ export const useMobileAttendance = () => {
           sessionId: target.sessionId,
           groupId: target.groupId,
           cursor: requestCursor,
-          sortBy: WORSHIP_ATTENDANCE.NAME,
+          sortBy: WORSHIP_ATTENDANCE.GROUP_NAME,
           sortDirection: ORDER_DIRECTION.ASC,
         });
         if (target.version !== version.current) return;
