@@ -2,7 +2,7 @@
 
 import styled from 'styled-components';
 import { useEffect, useState } from 'react';
-import { IS_PRODUCTION, usePageRouter } from '@mokjang/utils';
+import { IS_PRODUCTION, routeLandingPage, usePageRouter } from '@mokjang/utils';
 import { JoinRequestsApi } from '../../api/join-request/join-request.api';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/redux/store';
@@ -24,11 +24,14 @@ export default function LoginPage() {
   const [code, setCode] = useState<string>('');
 
   useEffect(() => {
-    // 초기화가 끝났는데 유저가 없으면 보호 라우트 → 홈으로
-    if (initialized && !user?.id) {
-      // routeLandingPage('/');
-    } else if (user?.id) {
-      router.push('/main');
+    if (!initialized) return;
+
+    if (user?.id) {
+      router.replace('/main');
+    } else if (IS_PRODUCTION) {
+      routeLandingPage(window.location.pathname.replace(/\/$/, '') + '/login');
+    } else {
+      router.replace('/login');
     }
   }, [initialized, user?.id, router]);
 
@@ -50,8 +53,7 @@ export default function LoginPage() {
   };
 
   if (IS_PRODUCTION) return null;
-  // 초기화가 끝났고 유저가 없으면 리다이렉트 직전 상태 → 렌더링 스킵
-  if (!user?.id) router.push('/login');
+  if (!user?.id) return null;
 
   return (
     <ModalLayout>
