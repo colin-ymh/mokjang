@@ -17,7 +17,8 @@ const InformationContainer = styled.div`
   align-items: flex-start;
   gap: 40px;
   width: 100%;
-  padding: 20px 20px 150px;
+  box-sizing: border-box;
+  padding: 20px clamp(12px, 4vw, 20px) 150px;
 `;
 
 const ListContainer = styled.div`

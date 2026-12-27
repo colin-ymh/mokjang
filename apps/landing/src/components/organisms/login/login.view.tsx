@@ -3,7 +3,7 @@ import styled from 'styled-components';
 import { AUTH } from '@/api/auth/auth.api';
 
 import { MainText } from '@mokjang/components';
-import { BLACK, GRAY, LOCALE, MEDIA_MAX_WIDTH, WHITE, } from '@mokjang/constants';
+import { BLACK, GRAY, LOCALE, WHITE } from '@mokjang/constants';
 import { useScopedI18n } from '../../../../locales/client';
 import {
   getGoogleLoginText,
@@ -30,24 +30,16 @@ const ListContainer = styled.div`
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  height: 800px;
+  padding: clamp(40px, 12vh, 120px) clamp(12px, 5vw, 24px);
   gap: 50px;
   background-color: ${WHITE};
-
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    height: 600px;
-    width: 100%;
-  }
 `;
 
 const OAuthList = styled.div`
+  width: min(100%, 440px);
   display: flex;
   flex-direction: column;
   gap: 20px;
-
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    width: 100%;
-  }
 `;
 
 const OAuthItem = styled.div<{
@@ -59,7 +51,7 @@ const OAuthItem = styled.div<{
   cursor: pointer;
   display: flex;
   height: 50px;
-  width: 400px;
+  min-width: 0;
   padding: 0 20px;
 
   justify-content: center;
@@ -73,11 +65,6 @@ const OAuthItem = styled.div<{
           16
         )}, ${parseInt($borderColor.slice(5, 7), 16)}, ${$borderOpacity ?? 1})`
       : 'none'};
-
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    width: auto;
-    margin: 0 20px;
-  }
 `;
 
 const TitleContainer = styled.div`

@@ -17,10 +17,16 @@ const ChurchInitContainer = styled.div`
   flex-direction: column;
   align-items: center;
   gap: 30px;
-  padding: 50px 0;
+  padding: clamp(24px, 7vh, 50px) clamp(12px, 4vw, 20px);
 `;
 
 const HeaderContainer = styled.div`
+  text-align: center;
+
+  ${MainText} {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -29,6 +35,8 @@ const HeaderContainer = styled.div`
 
 const BoxContainer = styled.div`
   display: flex;
+  width: 100%;
+  box-sizing: border-box;
   border: 1px solid ${GRAY.LIGHT};
   border-radius: 10px;
 `;
@@ -38,8 +46,13 @@ const ButtonContainer = styled.div`
   flex-direction: row;
   justify-content: space-between; /* 좌우 정렬 유지 */
   align-items: center;
-  gap: 20px;
-  width: 760px;
+  gap: 12px;
+  width: 100%;
+
+  > * {
+    min-width: 0;
+    max-width: calc((100% - 12px) / 2);
+  }
 `;
 
 const ChurchInit = () => {

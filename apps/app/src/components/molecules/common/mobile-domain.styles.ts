@@ -5,7 +5,7 @@ export const MobileDomain = styled.section`
   width: 100%;
   min-width: 0;
   color: ${GRAY.EXTRA_DARK};
-  padding: 4px 20px 28px;
+  padding: 4px clamp(12px, 4vw, 20px) 28px;
   box-sizing: border-box;
   button,
   input,
@@ -186,7 +186,7 @@ export const MobileButton = styled.button<{
 
 export const MobileGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
   gap: 12px;
   min-width: 0;
 `;

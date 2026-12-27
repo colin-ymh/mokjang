@@ -13,10 +13,15 @@ const Container = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  height: 800px;
-  gap: 100px;
-  padding-top: 100px;
+
+  gap: clamp(32px, 8vw, 100px);
+  padding: clamp(32px, 8vh, 100px) clamp(12px, 5vw, 24px);
   background-color: ${WHITE};
+
+  ${MainText} {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 `;
 
 const HeaderContainer = styled.div`

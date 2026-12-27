@@ -20,7 +20,15 @@ const ModalContainer = styled.div`
   gap: 20px;
   z-index: 10;
 
-  width: 250px;
+  box-sizing: border-box;
+  width: min(290px, calc(100vw - clamp(24px, 6vw, 60px)));
+  max-height: calc(100dvh - 80px);
+  overflow: auto;
+
+  ${MainText} {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 `;
 
 const ProfileItem = styled.div`
@@ -28,7 +36,7 @@ const ProfileItem = styled.div`
   flex-direction: row;
   align-items: center;
   gap: 10px;
-  padding-right: 30px;
+  min-width: 0;
 `;
 
 const ProfileDetail = styled.div`

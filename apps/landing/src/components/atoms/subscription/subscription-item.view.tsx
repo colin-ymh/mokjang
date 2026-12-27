@@ -25,8 +25,9 @@ const ItemContainer = styled.div<{ $isSelected?: boolean }>`
   background-color: ${WHITE};
   border-radius: 20px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  width: 250px;
-  padding: 30px 0;
+  box-sizing: border-box;
+  width: min(100%, 254px);
+  padding: 30px 16px;
   overflow: hidden;
   gap: 30px;
 
@@ -56,7 +57,10 @@ const FunctionItem = styled.div`
   justify-content: flex-start;
   gap: 10px;
   width: 100%;
-  margin-left: 40px;
+
+  > svg {
+    flex: none;
+  }
 `;
 
 export type SubscriptionItemViewProps = {

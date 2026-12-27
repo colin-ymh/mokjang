@@ -25,10 +25,11 @@ const ModalContainer = styled.div<{
   overflow: hidden;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
 
-  @media (min-width: ${MEDIA_MIN_WIDTH.MOBILE}) {
-    height: 100%;
-    width: 100%;
-  }
+  height: 100%;
+  height: 100dvh;
+  width: 100%;
+  max-height: 100dvh;
+  max-width: 100%;
 
   @media (min-width: ${MEDIA_MIN_WIDTH.DESKTOP}) {
     height: ${({ height, $isPercentage }) =>

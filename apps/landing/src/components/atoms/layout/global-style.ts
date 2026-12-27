@@ -6,9 +6,8 @@ const GlobalStyle = createGlobalStyle`
     margin: 0;
     height: 100%;
     background-color: white;
-    min-width: 320px;
     font-family: 'Pretendard', sans-serif;
-    touch-action: pan-y;
+    touch-action: manipulation;
     overscroll-behavior: none;
 
     -webkit-tap-highlight-color: transparent;

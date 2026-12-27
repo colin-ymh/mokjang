@@ -8,15 +8,7 @@ import {
   LabelInput,
   MainText,
 } from '@mokjang/components';
-import {
-  CURSOR,
-  GRAY,
-  GREEN,
-  LOCALE,
-  MAIN,
-  MEDIA_MAX_WIDTH,
-  WHITE,
-} from '@mokjang/constants';
+import { CURSOR, GRAY, GREEN, LOCALE, MAIN, WHITE } from '@mokjang/constants';
 import {
   getIsWellFormedName,
   getIsWellFormedPhone,
@@ -30,125 +22,72 @@ import { usePathname } from 'next/navigation';
 const ListContainer = styled.div`
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  height: 800px;
-  gap: 50px;
-  flex-shrink: 0;
+  gap: clamp(24px, 5vw, 50px);
+  padding: clamp(32px, 8vh, 100px) clamp(12px, 5vw, 24px);
   background-color: ${WHITE};
-
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    height: 600px;
-    padding: 0 20px;
-  }
 `;
 
 const HeaderContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  gap: 12px;
+  text-align: center;
+
+  ${MainText} {
+    white-space: normal;
+    line-height: 1.5;
+  }
 `;
 
 const ContentContainer = styled.div`
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
-  align-items: center;
-
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    width: 100%;
-  }
+  width: min(100%, 400px);
 `;
 
 const InputContainer = styled.div`
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    width: 100%;
-  }
 `;
 
-const VerifyContainer = styled.div`
-  display: flex;
-  flex-direction: column;
+const VerifyContainer = styled(InputContainer)`
   gap: 10px;
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    width: 100%;
-  }
 `;
 
-const ConsentContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 400px;
+const RowContainer = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
 
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    width: 100%;
+  > button {
+    min-width: 70px;
   }
+  align-items: end;
+  gap: 8px;
 `;
 
-const RowContainer = styled.div<{ $isShown?: boolean }>`
+const TimeContainer = styled.div`
   display: flex;
-  flex-direction: row;
-  align-items: flex-end;
-  gap: 10px;
-  width: 400px;
-
-  /* 트랜지션 효과 */
-  transition: opacity 0.2s ease;
-
-  /* display: none 대신, opacity와 pointer-events로 show/hide */
-  opacity: ${({ $isShown }) => ($isShown ? 1 : 0)};
-  pointer-events: ${({ $isShown }) => ($isShown ? 'auto' : 'none')};
-
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    width: auto;
-  }
-`;
-
-const TimeContainer = styled.div<{ $isShown?: boolean }>`
-  display: flex;
-  flex-direction: row;
+  flex-wrap: wrap;
   justify-content: space-between;
+  column-gap: 12px;
+  row-gap: 4px;
 
-  /* 트랜지션 효과 */
-  transition: opacity 0.2s ease;
-
-  /* display: none 대신, opacity와 pointer-events로 show/hide */
-  opacity: ${({ $isShown }) => ($isShown ? 1 : 0)};
-  pointer-events: ${({ $isShown }) => ($isShown ? 'auto' : 'none')};
+  ${MainText} {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 `;
 
 const ConsentItemContainer = styled.div`
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 20px;
+  gap: 12px;
   border-radius: 10px;
   background-color: ${GRAY.SUPER_LIGHT};
-  padding: 20px;
-`;
-
-const ConsentColumn = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-`;
-
-const ButtonContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  padding: 0 40px;
-  gap: 10px;
-  width: 400px;
-
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    width: 100%;
-    padding: 0;
-  }
+  padding: clamp(12px, 4vw, 20px);
 `;
 
 type UserRegisterListViewProps = {
@@ -180,17 +119,14 @@ const RegisterView = ({
   isRequested,
   isVerified,
   isCollectionConsent,
-  isThirdConsent,
   onChangeName,
   onChangeMobilePhone,
   onChangeVerifyNumber,
   onClickRequest,
   onClickVerify,
   onClickCollectionConsent,
-  onClickThirdConsent,
   onClickDone,
   onClickCollectionLink,
-  onClickThirdLink,
 }: UserRegisterListViewProps) => {
   const pathname = usePathname();
   const locale = pathname.split('/')[1] as LOCALE;
@@ -199,7 +135,6 @@ const RegisterView = ({
   const t_button = useScopedI18n('button');
   const t_register = useScopedI18n('register');
   const t_collection = useScopedI18n('register.consent.collection');
-  const t_third = useScopedI18n('register.consent.thirdParty');
 
   return (
     <ListContainer>
@@ -225,7 +160,7 @@ const RegisterView = ({
           />
           <VerifyContainer>
             {/* 전화번호 */}
-            <RowContainer $isShown={true}>
+            <RowContainer>
               <LabelInput
                 value={mobilePhone}
                 label={t('mobilePhone')}
@@ -235,8 +170,8 @@ const RegisterView = ({
               />
               <Button
                 text={isRequested ? t_button('reRequest') : t_button('request')}
-                height={40}
-                width={70}
+                height={44}
+                width="auto"
                 onClick={onClickRequest}
                 backgroundColor={
                   !isVerified &&
@@ -255,94 +190,79 @@ const RegisterView = ({
               />
             </RowContainer>
             {/* 인증번호 */}
-            <RowContainer $isShown={!!second}>
-              <BorderInput
-                value={verifyNumber}
-                height={40}
-                onChange={onChangeVerifyNumber}
-                disabled={isVerified}
-              />
-              <Button
-                text={t_button('confirm')}
-                height={40}
-                width={70}
-                backgroundColor={
-                  !isVerified && isRequested && verifyNumber.length === 6
-                    ? MAIN.DEFAULT
-                    : GRAY.SEMI_LIGHT
-                }
-                disabled={
-                  !(!isVerified && isRequested && verifyNumber.length === 6)
-                }
-                onClick={onClickVerify}
-              />
-            </RowContainer>
-            <TimeContainer $isShown={!!second}>
-              {isVerified && (
-                <MainText color={GREEN.DEFAULT} fontSize={12}>
-                  {t_register('verifyComplete')}
-                </MainText>
-              )}
-              {!isVerified && isRequested && (
-                <MainText color={GRAY.DARK} fontSize={12}>
-                  {getTranslatedVerifyNumber(locale, mobilePhone)}
-                </MainText>
-              )}
-              {!isVerified && isRequested && (
-                <MainText color={MAIN.DEFAULT} fontSize={12}>
-                  {getMinuteFromSecond(second)}
-                </MainText>
-              )}
-            </TimeContainer>
+            {second > 0 && !isVerified && (
+              <RowContainer>
+                <BorderInput
+                  value={verifyNumber}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  aria-label={t('verifyNumber')}
+                  height={40}
+                  onChange={onChangeVerifyNumber}
+                  disabled={isVerified}
+                />
+                <Button
+                  text={t_button('confirm')}
+                  height={40}
+                  width="auto"
+                  backgroundColor={
+                    !isVerified && isRequested && verifyNumber.length === 6
+                      ? MAIN.DEFAULT
+                      : GRAY.SEMI_LIGHT
+                  }
+                  disabled={
+                    !(!isVerified && isRequested && verifyNumber.length === 6)
+                  }
+                  onClick={onClickVerify}
+                />
+              </RowContainer>
+            )}
+            {(isVerified || second > 0) && (
+              <TimeContainer role="status">
+                {isVerified && (
+                  <MainText color={GREEN.DEFAULT} fontSize={12}>
+                    {t_register('verifyComplete')}
+                  </MainText>
+                )}
+                {!isVerified && isRequested && (
+                  <MainText color={GRAY.DARK} fontSize={12}>
+                    {getTranslatedVerifyNumber(locale, mobilePhone)}
+                  </MainText>
+                )}
+                {!isVerified && isRequested && (
+                  <MainText color={MAIN.DEFAULT} fontSize={12}>
+                    {getMinuteFromSecond(second)}
+                  </MainText>
+                )}
+              </TimeContainer>
+            )}
           </VerifyContainer>
         </InputContainer>
-        <ConsentContainer>
-          <ConsentItemContainer>
-            <CheckButton
-              value={isCollectionConsent}
-              onChange={onClickCollectionConsent}
-            />
-            <ConsentColumn>
-              <MainText
-                fontWeight={500}
-                onClick={onClickCollectionLink}
-                textDecoration={'underline'}
-                color={'blue'}
-                cursor={CURSOR.POINTER}
-              >
-                {t_collection('title')}
-              </MainText>
-            </ConsentColumn>
-          </ConsentItemContainer>
-          {/*<ConsentItemContainer>*/}
-          {/*  <CheckButton*/}
-          {/*    value={isThirdConsent}*/}
-          {/*    onChange={onClickThirdConsent}*/}
-          {/*  />*/}
-          {/*  <ConsentColumn>*/}
-          {/*    <MainText*/}
-          {/*      fontWeight={500}*/}
-          {/*      onClick={onClickThirdLink}*/}
-          {/*      textDecoration={'underline'}*/}
-          {/*      color={'blue'}*/}
-          {/*      cursor={CURSOR.POINTER}*/}
-          {/*    >*/}
-          {/*      {t_third('title')}*/}
-          {/*    </MainText>*/}
-          {/*  </ConsentColumn>*/}
-          {/*</ConsentItemContainer>*/}
-        </ConsentContainer>
-        <ButtonContainer>
-          <Button
-            text={t_button('registerDone')}
-            height={40}
-            backgroundColor={
-              isVerified && isCollectionConsent ? MAIN.DEFAULT : GRAY.SEMI_LIGHT
-            }
-            disabled={!(isVerified && isCollectionConsent)}
-            onClick={onClickDone}
+        <ConsentItemContainer>
+          <CheckButton
+            value={isCollectionConsent}
+            onChange={onClickCollectionConsent}
           />
-        </ButtonContainer>
+          <MainText
+            fontWeight={500}
+            onClick={onClickCollectionLink}
+            textDecoration="underline"
+            color={MAIN.DEFAULT}
+            cursor={CURSOR.POINTER}
+            whiteSpace="normal"
+          >
+            {t_collection('title')}
+          </MainText>
+        </ConsentItemContainer>
+        <Button
+          text={t_button('registerDone')}
+          height={44}
+          backgroundColor={
+            isVerified && isCollectionConsent ? MAIN.DEFAULT : GRAY.SEMI_LIGHT
+          }
+          disabled={!(isVerified && isCollectionConsent)}
+          onClick={onClickDone}
+        />
       </ContentContainer>
     </ListContainer>
   );

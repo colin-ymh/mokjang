@@ -10,10 +10,16 @@ const ChurchRegisterContainer = styled.div`
   flex-direction: column;
   align-items: center;
   gap: 30px;
-  padding: 50px 0;
+  padding: clamp(24px, 7vh, 50px) clamp(12px, 4vw, 20px);
 `;
 
 const HeaderContainer = styled.div`
+  text-align: center;
+
+  ${MainText} {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   display: flex;
   flex-direction: column;
   align-items: center;

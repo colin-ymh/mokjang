@@ -18,7 +18,7 @@ const HeroContainer = styled.div`
   position: relative;
   display: flex;
   width: 100%;
-  height: 600px;
+  min-height: 600px;
   overflow: hidden;
   align-items: center;
 
@@ -52,11 +52,13 @@ const Content = styled.div`
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 200px;
+  padding: clamp(24px, 8vw, 100px) clamp(16px, 12vw, 200px);
+  min-width: 0;
+  box-sizing: border-box;
   gap: 50px;
 
   @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    padding: 0;
+    padding: 40px 0;
     width: 100%;
   }
 `;
@@ -76,11 +78,21 @@ const ButtonContainer = styled.div`
   display: flex;
   flex-direction: row;
   gap: 20px;
-  width: 200px;
+  flex-wrap: wrap;
+  width: min(100%, 440px);
+
+  > * {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
 
   @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
     flex-direction: column;
     width: 100%;
+
+    > * {
+      flex: none;
+    }
   }
 `;
 

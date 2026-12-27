@@ -23,8 +23,8 @@ import { useIsMobile } from '@/hooks/window/window';
 const TopContainer = styled.div`
   display: flex;
   flex-direction: row;
-  padding: 0 30px;
-  padding-left: 25px;
+  padding-inline: clamp(12px, 3vw, 30px);
+  gap: clamp(8px, 2vw, 20px);
   height: 65px;
   flex-shrink: 0;
   justify-content: space-between;
@@ -42,8 +42,13 @@ const TopLeft = styled.div`
 
 const TopRight = styled.div`
   display: flex;
+  min-width: 0;
   flex-direction: row;
-  gap: 20px;
+  gap: clamp(10px, 2vw, 20px);
+
+  > svg {
+    flex: none;
+  }
   align-items: center;
 `;
 
@@ -67,6 +72,7 @@ const NotificationCount = styled.div`
 
 const ProfileWrapper = styled.div`
   display: flex;
+  min-width: 0;
   position: relative;
 `;
 
@@ -75,7 +81,11 @@ const ProfileItem = styled.div`
   flex-direction: row;
   align-items: center;
   gap: 10px;
-  padding-right: 30px;
+  min-width: 0;
+
+  > :not(span) {
+    flex-shrink: 0;
+  }
   cursor: pointer;
 `;
 
@@ -188,7 +198,7 @@ const TopView = ({
               value={user.churchUser[0]?.member?.profileImageUrl}
               onClick={onClickProfile}
             />
-            <MainText cursor={CURSOR.POINTER} fontWeight={500}>
+            <MainText cursor={CURSOR.POINTER} fontWeight={500} ellipsis>
               {user.name}
             </MainText>
             <Chevron $isOpened={isProfileOpened} />

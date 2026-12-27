@@ -12,9 +12,8 @@ const Container = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  height: 600px;
-  gap: 50px;
-  padding-top: 100px;
+  gap: clamp(24px, 5vw, 50px);
+  padding: clamp(32px, 8vh, 100px) clamp(12px, 5vw, 24px);
   background-color: ${WHITE};
 `;
 
@@ -22,7 +21,14 @@ const HeaderContainer = styled.div`
   display: flex;
   align-items: center;
   flex-direction: column;
-  gap: 30px;
+  gap: 16px;
+  text-align: center;
+
+  ${MainText} {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
 `;
 
 const IconContainer = styled.div`
@@ -40,6 +46,7 @@ const ButtonContainer = styled.div`
   align-items: center;
   flex-direction: column;
   gap: 10px;
+  width: min(100%, 550px);
 `;
 
 export type JoinPendingViewProps = {
@@ -80,7 +87,6 @@ const JoinPendingView = ({
         <ButtonContainer>
           <Button
             text={t_pending('cancel')}
-            width={550}
             height={50}
             fontSize={16}
             fontWeight={600}
@@ -90,7 +96,6 @@ const JoinPendingView = ({
           />
           <Button
             text={t_button('backToHome')}
-            width={550}
             height={50}
             fontSize={14}
             fontWeight={400}

@@ -16,7 +16,10 @@ const CardRegisterContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 30px;
-  padding: 20px;
+  padding: clamp(12px, 4vw, 20px);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 `;
 
 const InputContainer = styled.div`
@@ -36,6 +39,16 @@ const RowContainer = styled.div`
   flex-direction: row;
   align-items: center;
   gap: 10px;
+`;
+
+const CardNumberRow = styled.div`
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+
+  @media (max-width: 359px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 `;
 
 type CardRegisterProps = {};
@@ -173,7 +186,7 @@ const CardRegister = ({}: CardRegisterProps) => {
             <MainText color={GRAY.DARK} size={SIZE.SMALL}>
               {t_card('cardNo.title')}
             </MainText>
-            <RowContainer>
+            <CardNumberRow>
               <BorderInput
                 value={cardNo1}
                 placeholder={t_card('cardNo.placeholder')}
@@ -194,7 +207,7 @@ const CardRegister = ({}: CardRegisterProps) => {
                 placeholder={t_card('cardNo.placeholder')}
                 onChange={onChangeCardNo4}
               />
-            </RowContainer>
+            </CardNumberRow>
           </CardNoContainer>
           <RowContainer>
             <LabelInput
@@ -219,7 +232,9 @@ const CardRegister = ({}: CardRegisterProps) => {
         </InputContainer>
         <RowContainer onClick={() => onChangeConsent(!isConsent)}>
           <CheckButton value={isConsent} onChange={onChangeConsent} />
-          <MainText cursor={CURSOR.POINTER}>{t_card('consent')}</MainText>
+          <MainText cursor={CURSOR.POINTER} whiteSpace="normal">
+            {t_card('consent')}
+          </MainText>
         </RowContainer>
         <Button
           text={t_button('confirm')}

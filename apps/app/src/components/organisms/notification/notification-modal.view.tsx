@@ -30,8 +30,6 @@ const ModalContainer = styled.div<{ height: number }>`
   left: 0;
   right: 0;
   bottom: 0;
-  width: 100vw;
-  height: 100vh;
   border-radius: 0;
   box-shadow: none;
 

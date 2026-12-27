@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 import { Button, MainText } from '@mokjang/components';
-import { GRAY, GREEN, MEDIA_MAX_WIDTH } from '@mokjang/constants';
+import { GRAY, GREEN } from '@mokjang/constants';
 
 import { useScopedI18n } from '../../../../../locales/client';
 import FaqItem from '@/components/atoms/main/faq/faq-item';
@@ -9,16 +9,9 @@ import { FAQ } from '@/constants/constant';
 const FAQContainer = styled.div`
   display: flex;
   flex-direction: column;
-  width: 100%;
-  min-height: 850px;
-  padding: 50px 0;
+  padding: clamp(40px, 8vw, 100px) clamp(12px, 5vw, 48px);
   justify-content: flex-start;
   align-items: center;
-
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    padding: 0 20px;
-    width: auto;
-  }
 `;
 
 const HeaderContainer = styled.div`
@@ -28,18 +21,15 @@ const HeaderContainer = styled.div`
   width: 100%;
   align-items: center;
   justify-content: space-between;
+  text-align: center;
 `;
 
 const FAQList = styled.div`
   display: flex;
   flex-direction: column;
   gap: 30px;
-  padding: 100px 0 50px 0;
-
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    padding-left: 20px;
-    padding-right: 20px;
-  }
+  width: min(100%, 1000px);
+  padding-block: clamp(24px, 6vw, 80px) 32px;
 `;
 
 const ExtraContainer = styled.div`
@@ -48,12 +38,14 @@ const ExtraContainer = styled.div`
   gap: 20px;
   align-items: center;
   justify-content: space-between;
+  text-align: center;
 `;
 
 const ButtonContainer = styled.div`
   display: flex;
-  flex-direction: row;
-  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
 `;
 
 export type FaqViewProps = {
@@ -93,7 +85,7 @@ const FaqView = ({
         ))}
       </FAQList>
       <ExtraContainer>
-        <MainText fontSize={16} color={GRAY.DARK}>
+        <MainText fontSize={16} color={GRAY.DARK} whiteSpace="normal">
           {t_main('extra')}
         </MainText>
         <ButtonContainer>

@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 import { useScopedI18n } from '../../../../../locales/client';
-import { GRAY, MAIN, MEDIA_MAX_WIDTH, WHITE } from '@mokjang/constants';
+import { GRAY, MAIN, WHITE } from '@mokjang/constants';
 import { Svg } from '@mokjang/assets';
 import { MainText, SvgIcon } from '@mokjang/components';
 import { FAQ } from '@/constants/constant';
@@ -11,14 +11,9 @@ const ItemContainer = styled.div`
   border-radius: 10px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   background-color: ${WHITE};
-  width: 1000px;
-  padding: 30px 0;
+  padding: clamp(16px, 3vw, 30px) 0;
   gap: 30px;
   cursor: pointer;
-
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    width: 100%;
-  }
 `;
 
 const RowContainer = styled.div`
@@ -26,7 +21,12 @@ const RowContainer = styled.div`
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  padding: 0 30px;
+  padding-inline: clamp(12px, 3vw, 30px);
+  gap: 12px;
+
+  > svg {
+    flex: none;
+  }
 `;
 
 type FaqItemProps = {
@@ -41,7 +41,7 @@ const FaqItem = ({ id, isOpened, onClick }: FaqItemProps) => {
     <>
       <ItemContainer onClick={() => onClick(id)}>
         <RowContainer>
-          <MainText fontSize={18} fontWeight={600}>
+          <MainText fontSize={18} fontWeight={600} whiteSpace="normal">
             {t_faq('question')}
           </MainText>
           <SvgIcon

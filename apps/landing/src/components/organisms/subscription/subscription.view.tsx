@@ -23,22 +23,29 @@ const JoinContainer = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 1000px;
-  padding: 100px;
-  gap: 50px;
+  padding: clamp(32px, 8vh, 100px) clamp(12px, 5vw, 24px);
+  gap: clamp(24px, 5vw, 50px);
+
+  ${MainText} {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 `;
 
 const HeaderContainer = styled.div`
   display: flex;
   align-items: center;
   flex-direction: column;
+  text-align: center;
   gap: 20px;
 `;
 
 const ContentContainer = styled.div`
   display: flex;
+  width: min(100%, 1120px);
   align-items: center;
   flex-direction: column;
+  text-align: center;
   gap: 30px;
 `;
 
@@ -50,8 +57,10 @@ const ToggleContainer = styled.div`
 
 const SubscriptionList = styled.div`
   display: flex;
-  flex-direction: row;
-  gap: 30px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+  gap: clamp(16px, 3vw, 30px);
 `;
 
 const PaymentContainer = styled.div`
@@ -67,7 +76,8 @@ const PaymentContainer = styled.div`
 
 const PaymentWrapper = styled.div`
   display: flex;
-  padding: 30px;
+  box-sizing: border-box;
+  padding: clamp(12px, 4vw, 30px);
   width: 100%;
   flex-direction: column;
   align-items: center;
@@ -195,7 +205,6 @@ const SubscriptionView = ({
                   text={t_payment('paymentContinue')}
                   fontSize={20}
                   fontWeight={700}
-                  width={300}
                   height={60}
                   gap={10}
                   borderRadius={10}

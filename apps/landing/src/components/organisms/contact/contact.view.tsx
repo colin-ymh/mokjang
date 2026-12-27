@@ -17,10 +17,15 @@ const ListContainer = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  height: 800px;
-  gap: 50px;
-  padding-top: 100px;
+
+  gap: clamp(24px, 5vw, 50px);
+  padding: clamp(32px, 8vh, 100px) clamp(12px, 5vw, 24px);
   background-color: ${WHITE};
+
+  ${MainText} {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 `;
 
 const HeaderContainer = styled.div`
@@ -34,11 +39,11 @@ const FormContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 20px;
-  width: 550px;
+  width: min(100%, 550px);
 `;
 const RowContainer = styled.div`
-  display: flex;
-  flex-direction: row;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   gap: 20px;
 `;
 
@@ -164,7 +169,6 @@ const ContactView = ({
         <ButtonContainer>
           <Button
             text={t_button('contact')}
-            width={550}
             height={50}
             fontSize={16}
             fontWeight={600}

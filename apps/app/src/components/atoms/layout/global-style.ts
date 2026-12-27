@@ -7,7 +7,6 @@ const GlobalStyle = createGlobalStyle`
         margin: 0;
         height: 100%;
         background-color: ${WHITE};
-        min-width: 320px;
         font-family: 'Pretendard', sans-serif;
         touch-action: manipulation;
         overscroll-behavior: none;

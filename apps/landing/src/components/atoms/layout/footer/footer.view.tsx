@@ -5,20 +5,22 @@ import { useScopedI18n } from '../../../../../locales/client';
 
 const FooterContainer = styled.footer`
   display: flex;
-  height: 350px;
+
   background-color: ${BLACK};
   flex-shrink: 0;
-  padding: 50px 100px;
+  padding: clamp(24px, 5vw, 50px) clamp(12px, 7vw, 100px);
 
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    padding: 20px;
-    height: auto;
+  ${MainText} {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
   }
 `;
 
 const Wrapper = styled.div`
   display: flex;
   flex-grow: 1;
+  min-width: 0;
   flex-direction: column;
 
   align-items: center;
@@ -28,8 +30,10 @@ const Wrapper = styled.div`
 const ContentContainer = styled.div`
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
   width: 100%;
   justify-content: space-between;
+  gap: 20px;
 
   @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
     flex-direction: column;
@@ -53,6 +57,7 @@ const TitleContainer = styled.div`
 const RowContainer = styled.div`
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
   gap: 10px;
 `;
 
@@ -80,6 +85,7 @@ const ColumnList = styled.div`
 const RowList = styled.div`
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
   gap: 30px;
 `;
 

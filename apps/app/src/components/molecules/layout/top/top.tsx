@@ -1,3 +1,4 @@
+import { MEDIA_MIN_WIDTH } from '@mokjang/constants';
 import TopView, { TopViewProps } from './top.view';
 import { usePageRouter } from '@mokjang/utils';
 import { SIDE_ID } from '@/constants/layout/header';
@@ -46,9 +47,12 @@ const Top = ({}: TopProps) => {
   const handleSideShow = () => {
     if (typeof window !== 'undefined') {
       const prev = localStorage.getItem('isSideShown');
-      const next = prev === 'false' ? 'true' : 'false';
+      const isShown =
+        prev === null
+          ? window.matchMedia(`(min-width: ${MEDIA_MIN_WIDTH.DESKTOP})`).matches
+          : prev === 'true';
 
-      localStorage.setItem('isSideShown', next);
+      localStorage.setItem('isSideShown', String(!isShown));
       // storage 이벤트를 강제로 발생시켜 UI 반영하게 함
       window.dispatchEvent(new Event('storage'));
     }

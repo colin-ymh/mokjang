@@ -34,8 +34,9 @@ const ModalOverlay = styled.div`
 
 const ModalContainer = styled.div`
   background-color: #fff;
-  min-width: 254px;
-  max-width: calc(100vw - 40px);
+  width: min(254px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
   border-radius: 8px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
   display: flex;
@@ -55,7 +56,7 @@ const TextContainer = styled.div`
 `;
 
 const ButtonContainer = styled.div`
-  width: 254px;
+  width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -65,12 +66,12 @@ const TwoButtonContainer = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-evenly;
-  width: 254px;
+  width: 100%;
   height: 65px;
 `;
 
 const Button = styled.button`
-  width: 120px;
+  width: min(120px, 50%);
   height: 52px;
   border: none;
   background-color: transparent;
@@ -97,7 +98,7 @@ const RightButton = styled(Button)`
 `;
 
 const SingleButton = styled(Button)`
-  width: 254px;
+  width: 100%;
   border-bottom-left-radius: 12px;
   border-bottom-right-radius: 12px;
   color: blue;
@@ -106,7 +107,7 @@ const SingleButton = styled(Button)`
 const ThreeButtonContainer = styled.div`
   display: flex;
   flex-direction: column;
-  width: 254px;
+  width: 100%;
   height: 135px;
   align-items: center;
   justify-content: center;

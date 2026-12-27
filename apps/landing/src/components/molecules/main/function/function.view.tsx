@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 import { MainText } from '@mokjang/components';
-import { GRAY, MEDIA_MAX_WIDTH } from '@mokjang/constants';
+import { GRAY } from '@mokjang/constants';
 import FunctionItem, {
   FunctionItemType,
 } from '@/components/atoms/main/fuction/fuction-item';
@@ -15,17 +15,10 @@ import { FUNCTION } from '@/constants/constant';
 const FunctionContainer = styled.div`
   display: flex;
   flex-direction: column;
-  width: 100%;
-  height: 950px;
+  padding: clamp(40px, 8vw, 120px) clamp(12px, 5vw, 48px);
   justify-content: center;
   align-items: center;
-  gap: 100px;
-
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    padding: 0 20px;
-    width: auto;
-    height: 2300px;
-  }
+  gap: clamp(24px, 5vw, 80px);
 `;
 
 const HeaderContainer = styled.div`
@@ -35,16 +28,15 @@ const HeaderContainer = styled.div`
   width: 100%;
   align-items: center;
   justify-content: space-between;
+  text-align: center;
 `;
 
 const FunctionList = styled.div`
-  display: flex;
-  flex-direction: row;
-  gap: 30px;
-
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    flex-direction: column;
-  }
+  display: grid;
+  width: 100%;
+  max-width: 1260px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: clamp(16px, 3vw, 30px);
 `;
 
 export type FunctionViewProps = {

@@ -7,6 +7,7 @@ import {
   useState,
 } from 'react';
 import SideView from './side.view';
+import { MEDIA_MIN_WIDTH } from '@mokjang/constants';
 
 type SideProps = {
   sideButtonList: ReactNode;
@@ -18,27 +19,25 @@ const MAX_WIDTH = 300;
 const STORAGE_KEY = 'sidebar-width';
 
 const Side = memo(({ sideButtonList }: SideProps) => {
-  const [isSideShown, setIsSideShown] = useState<boolean>(true);
+  const [isSideShown, setIsSideShown] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    const desktop = window.matchMedia(
+      `(min-width: ${MEDIA_MIN_WIDTH.DESKTOP})`
+    );
+    const syncVisibility = () => {
       const saved = localStorage.getItem('isSideShown');
-      // localStorage 변경 감지 (storage 이벤트 사용)
-      const handleStorageChange = () => {
-        const updated = localStorage.getItem('isSideShown');
-        setIsSideShown(updated === 'true');
-      };
+      setIsSideShown(saved === null ? desktop.matches : saved === 'true');
+    };
 
-      // 초기 반영
-      setIsSideShown(saved === null ? true : saved === 'true');
+    syncVisibility();
+    window.addEventListener('storage', syncVisibility);
+    desktop.addEventListener('change', syncVisibility);
 
-      // ✅ 다른 컴포넌트에서 변경 시 감지
-      window.addEventListener('storage', handleStorageChange);
-
-      return () => {
-        window.removeEventListener('storage', handleStorageChange);
-      };
-    }
+    return () => {
+      window.removeEventListener('storage', syncVisibility);
+      desktop.removeEventListener('change', syncVisibility);
+    };
   }, []);
 
   const [sideBarWidth, setSideBarWidth] = useState<number>(() => {

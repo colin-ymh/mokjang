@@ -14,15 +14,14 @@ const ItemContainer = styled.div`
   background-color: ${WHITE};
   border-radius: 20px;
   box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
-  width: 400px;
-  height: 600px;
+  min-width: 0;
   overflow: hidden;
 `;
 
 const ImageContainer = styled.div`
   position: relative;
   width: 100%;
-  height: 210px;
+  aspect-ratio: 400 / 210;
   overflow: hidden;
   flex-shrink: 0;
 `;
@@ -31,8 +30,7 @@ const Content = styled.div`
   display: flex;
   flex-direction: column;
   gap: 20px;
-  padding: 30px;
-  width: 100%;
+  padding: clamp(16px, 3vw, 30px);
   flex: 1;
   background-color: ${WHITE};
 `;
@@ -83,7 +81,7 @@ const FunctionItem = ({ item }: FunctionItemProps) => {
         <IconContainer>
           <SvgIcon svg={icon} color={MAIN.DEFAULT} width={2} size={25} />
         </IconContainer>
-        <MainText fontSize={24} fontWeight={700}>
+        <MainText fontSize={24} fontWeight={700} whiteSpace="normal">
           {title}
         </MainText>
         <DescriptionContainer>

@@ -15,13 +15,8 @@ const SideBarContainer = styled.div<{ width: number; $isShown: boolean }>`
   background-color: ${WHITE};
   border-right: 0.7px solid ${GRAY.LIGHT};
 
-  @media (min-width: ${MEDIA_MIN_WIDTH.MOBILE}) {
-    width: 100%;
-  }
-
-  // @media (min-width: ${MEDIA_MIN_WIDTH.TABLET}) {
-  //   display: none;
-  // }
+  box-sizing: border-box;
+  width: 100%;
 
   @media (min-width: ${MEDIA_MIN_WIDTH.DESKTOP}) {
     width: ${({ width }) => width}px;
@@ -32,7 +27,8 @@ const ButtonContainer = styled.div`
   display: flex;
   flex-grow: 1;
   flex-direction: column;
-  overflow: hidden;
+  min-height: 0;
+  overflow-y: auto;
 `;
 
 const ResizeHandle = styled.div<{ $isResizing?: boolean }>`

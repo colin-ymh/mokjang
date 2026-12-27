@@ -15,16 +15,16 @@ const Wrap = styled.div`
   align-items: flex-start; /* 원을 위쪽에 고정 */
   padding: 0;
   isolation: isolate;
-  width: 700px;
-  height: 92px;
+  width: 100%;
+  min-height: 76px;
   position: relative;
 `;
 
 /** 라인 레일: 첫/마지막 원의 '중심'에서 시작/끝나도록 좌우 여백을 원 반지름만큼 */
 const LineRail = styled.div`
   position: absolute;
-  left: ${CIRCLE / 2}px;
-  right: ${CIRCLE / 2}px;
+  left: calc(100% / 6);
+  right: calc(100% / 6);
   top: ${LINE_Y}px;
   height: 2px;
   z-index: 0;
@@ -52,7 +52,9 @@ const Step = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  z-index: 1; /* 라인 위로 */
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
 `;
 
 const Circle = styled.div<{ $status: 'past' | 'current' | 'future' }>`
@@ -93,6 +95,7 @@ const Title = styled.div<{ $active: boolean }>`
   font-size: 15px;
   font-weight: 600;
   text-align: center;
+  overflow-wrap: anywhere;
   color: ${({ $active }) => ($active ? BLACK : GRAY.DEFAULT)};
 `;
 

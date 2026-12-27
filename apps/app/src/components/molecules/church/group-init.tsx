@@ -30,9 +30,16 @@ import useWindowSize from '@/hooks/window/window';
 const GroupInitContainer = styled.div`
   display: flex;
   flex-direction: column;
-  padding: 30px;
-  gap: 30px;
-  width: 700px;
+  padding: clamp(12px, 4vw, 30px);
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+
+  ${MainText} {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   flex-shrink: 0;
 `;
 

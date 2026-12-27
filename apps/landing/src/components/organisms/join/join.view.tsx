@@ -13,15 +13,19 @@ const JoinContainer = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 800px;
-  padding: 100px;
+  padding: clamp(32px, 8vh, 100px) clamp(12px, 5vw, 24px);
   background-color: ${WHITE};
 `;
 
 const WidthWrapper = styled.div`
   display: flex;
   flex-direction: column;
-  width: 500px;
+  width: min(100%, 500px);
+
+  ${MainText} {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 
   gap: 30px;
 `;
@@ -48,9 +52,16 @@ const RowContainer = styled.div`
   gap: 10px;
 `;
 
+const JoinCodeRow = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+`;
+
 const RowTitleContainer = styled.div`
   display: flex;
-  width: 100px;
+  flex: 0 0 min(35%, 100px);
 `;
 
 const TitleContainer = styled.div`
@@ -63,6 +74,7 @@ const TitleContainer = styled.div`
 const IconContainer = styled.div`
   display: flex;
   width: 32px;
+  flex: none;
   height: 32px;
   align-items: center;
   justify-content: center;
@@ -86,8 +98,12 @@ const CardContainer = styled.div<{
   border-radius: 10px;
   border: ${({ $borderColor }) => `2px solid ${$borderColor}`};
   background-color: ${({ $backgroundColor }) => $backgroundColor};
-  padding: 20px;
-  gap: 20px;
+  padding: clamp(10px, 4vw, 20px);
+  gap: clamp(8px, 3vw, 20px);
+
+  > svg {
+    flex: none;
+  }
 `;
 
 const CardContentContainer = styled.div`
@@ -143,7 +159,7 @@ const JoinView = ({
             <MainText fontSize={14} fontWeight={500} color={GRAY.DARK}>
               {t_code('title')}
             </MainText>
-            <RowContainer>
+            <JoinCodeRow>
               <BorderInput value={joinCode} onChange={onChangeJoinCode} />
               <Button
                 text={t_button('confirm')}
@@ -155,7 +171,7 @@ const JoinView = ({
                   joinCode.length < 4 ? GRAY.DEFAULT : MAIN.DEFAULT
                 }
               />
-            </RowContainer>
+            </JoinCodeRow>
             <MainText fontSize={12} fontWeight={400} color={GRAY.SEMI_DARK}>
               {t_code('description')}
             </MainText>
@@ -308,7 +324,6 @@ const JoinView = ({
           </CardContainer>
           <Button
             text={t_join('button')}
-            width={500}
             height={40}
             disabled={!(isChecked && isConfirmed)}
             backgroundColor={

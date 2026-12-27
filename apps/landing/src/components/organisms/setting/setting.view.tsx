@@ -8,13 +8,7 @@ import {
   ProfileImage,
 } from '@mokjang/components';
 import { useI18n, useScopedI18n } from '../../../../locales/client';
-import {
-  DESTRUCTIVE,
-  GRAY,
-  MAIN,
-  MEDIA_MAX_WIDTH,
-  WHITE,
-} from '@mokjang/constants';
+import { DESTRUCTIVE, GRAY, MAIN, WHITE } from '@mokjang/constants';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/redux/store';
 import {
@@ -27,27 +21,21 @@ const SettingContainer = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  height: 800px;
   gap: 30px;
-  padding-top: 100px;
-  background-color: ${WHITE};
+  padding: clamp(32px, 8vh, 100px) clamp(12px, 5vw, 24px);
 
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    height: 600px;
-    padding: 40px;
+  ${MainText} {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
+  background-color: ${WHITE};
 `;
 
 const HeaderContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 10px;
-  width: 600px;
-
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    width: 100%;
-    margin-left: -20px;
-  }
+  width: min(100%, 600px);
 `;
 
 const CardContainer = styled.div`
@@ -56,12 +44,9 @@ const CardContainer = styled.div`
   border: 1px solid ${GRAY.LIGHT};
   border-radius: 10px;
   padding: 20px;
-  width: 560px;
+  box-sizing: border-box;
+  width: min(100%, 600px);
   gap: 30px;
-
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    max-width: 100%;
-  }
 `;
 
 const ProfileContainer = styled.div`
@@ -95,13 +80,9 @@ const RowContainer = styled.div`
 
 const WithdrawContainer = styled.div`
   display: flex;
-  width: 600px;
+  width: min(100%, 600px);
   justify-content: flex-end;
   gap: 20px;
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    width: 100%;
-    margin-right: -20px;
-  }
 `;
 
 export type SettingViewProp = {

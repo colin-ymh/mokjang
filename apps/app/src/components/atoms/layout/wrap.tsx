@@ -4,7 +4,8 @@ import { MEDIA_MIN_WIDTH } from '@mokjang/constants';
 const Wrap = styled.div`
   display: flex;
   flex-direction: column;
-  height: 100%;
+  height: 100vh;
+  height: 100dvh;
   width: 100%;
   overflow: hidden;
 

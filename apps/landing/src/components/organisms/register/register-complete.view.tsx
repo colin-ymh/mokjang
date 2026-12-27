@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 import { MainText, SvgIcon } from '@mokjang/components';
-import { BLACK, GRAY, GREEN, MEDIA_MAX_WIDTH, WHITE } from '@mokjang/constants';
+import { BLACK, GRAY, GREEN, WHITE } from '@mokjang/constants';
 import { useScopedI18n } from '../../../../locales/client';
 import { Svg } from '@mokjang/assets';
 
@@ -9,31 +9,26 @@ const Container = styled.div`
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  min-height: 800px;
-  gap: 50px;
+  gap: clamp(24px, 5vw, 50px);
+  padding: clamp(32px, 8vh, 100px) clamp(12px, 5vw, 24px);
   background-color: ${WHITE};
-
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    min-height: auto;
-    padding-top: 50px;
-  }
 `;
 
 const HeaderContainer = styled.div`
   display: flex;
   align-items: center;
   flex-direction: column;
-  gap: 30px;
+  gap: 16px;
+  text-align: center;
 `;
 
 const ButtonList = styled.div`
+  width: min(100%, 500px);
   display: flex;
   flex-direction: column;
   gap: 20px;
 
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    width: 100%;
-  }
+  min-width: 0;
 `;
 
 const IconContainer = styled.div`
@@ -46,7 +41,7 @@ const IconContainer = styled.div`
   border-radius: 100%;
 `;
 
-const ButtonItem = styled.div<{
+const ButtonItem = styled.button<{
   $backgroundColor: string;
   $borderColor: string;
 }>`
@@ -55,31 +50,30 @@ const ButtonItem = styled.div<{
   align-items: center;
   justify-content: space-between;
   border-radius: 10px;
-  width: 460px;
-  height: 50px;
-  padding: 20px 30px 20px 20px;
+  gap: 12px;
+  min-height: 80px;
+  padding: clamp(12px, 4vw, 20px);
+  text-align: start;
   background-color: ${({ $backgroundColor }) => $backgroundColor};
   border: ${({ $borderColor }) => `2px solid ${$borderColor}`};
   cursor: pointer;
 
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    width: auto;
-    margin: 0 20px;
-  }
-
-  &:hover {
-    border-width: 3px;
+  > svg {
+    flex: none;
   }
 `;
 
 const ButtonContent = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    width: 100%;
+  ${MainText} {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
+
+  min-width: 0;
 `;
 
 export type RegisterCompleteViewProps = {

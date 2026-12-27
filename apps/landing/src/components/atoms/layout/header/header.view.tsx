@@ -28,17 +28,13 @@ const HeaderContainer = styled.div`
   right: 0;
   z-index: 9999;
   flex-direction: row;
-  padding: 0 30px;
+  padding-inline: clamp(12px, 3vw, 30px);
+  gap: clamp(8px, 2vw, 20px);
   height: 65px;
   justify-content: space-between;
   align-items: center;
   border-bottom: 0.7px solid ${GRAY.LIGHT};
   background-color: ${WHITE};
-  //flex-shrink: 0;
-
-  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    padding: 0 20px;
-  }
 `;
 
 const LogoContainer = styled.div`
@@ -52,7 +48,7 @@ const MenuContainer = styled.div`
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 30px;
+  gap: clamp(8px, 2vw, 30px);
 
   @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
     display: none;
@@ -78,6 +74,8 @@ const MenuItem = styled.div<{ $isFocused: boolean }>`
 
 const ButtonContainer = styled.div`
   display: flex;
+  min-width: 0;
+  max-width: 60%;
   flex-direction: row;
   align-items: center;
   gap: 20px;
@@ -85,6 +83,7 @@ const ButtonContainer = styled.div`
 
 const ProfileWrapper = styled.div`
   display: flex;
+  min-width: 0;
 
   position: relative;
 `;
@@ -94,7 +93,11 @@ const ProfileItem = styled.div`
   flex-direction: row;
   align-items: center;
   gap: 10px;
-  padding-right: 30px;
+  min-width: 0;
+
+  > :not(span) {
+    flex-shrink: 0;
+  }
   cursor: pointer;
 `;
 
@@ -213,7 +216,7 @@ const HeaderView = ({
                   value={user.churchUser[0]?.member?.profileImageUrl}
                   onClick={onClickProfile}
                 />
-                <MainText cursor={CURSOR.POINTER} fontWeight={500}>
+                <MainText cursor={CURSOR.POINTER} fontWeight={500} ellipsis>
                   {user.name}
                 </MainText>
                 <Chevron $isOpened={isProfileOpened} />
