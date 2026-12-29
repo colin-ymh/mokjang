@@ -1,8 +1,18 @@
 import React, { ChangeEvent, useEffect, useState } from 'react';
-import { BLACK, BLANK, DESTRUCTIVE, GROUP_ROLE, MEMBER, ORDER_DIRECTION, } from '@mokjang/constants';
+import {
+  BLACK,
+  BLANK,
+  DESTRUCTIVE,
+  MEMBER,
+  ORDER_DIRECTION,
+} from '@mokjang/constants';
 import { Group, Member } from '@mokjang/models';
 import { useScopedI18n } from '../../../../../../locales/client';
-import { getDateStringFromDate, getFormattedTitle, getIsWellFormedTitle, } from '@mokjang/utils';
+import {
+  getDateStringFromDate,
+  getFormattedTitle,
+  getIsWellFormedTitle,
+} from '@mokjang/utils';
 import { fetchGroups } from '../../../../../redux/reducers/church-reducer';
 import {
   setIsToastShown,
@@ -11,13 +21,24 @@ import {
 } from '../../../../../redux/reducers/toast-popup-reducer';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../../../../redux/store';
-import { GroupMembersApi } from '../../../../../api/management/group/group-membes.api';
+import {
+  GROUP_MEMBER_ORDER,
+  GroupMembersApi,
+} from '../../../../../api/management/group/group-membes.api';
 import { GroupsApi } from '../../../../../api/management/group/groups.api';
 import GroupInformationView from './group-information.view';
 
 type GroupInformationProps = {
   selectedGroup: Group;
   onClickGroup: (group: Group) => void;
+};
+
+const PAGE_SIZE = 30;
+
+const groupMemberOrder: Partial<Record<MEMBER, GROUP_MEMBER_ORDER>> = {
+  [MEMBER.NAME]: GROUP_MEMBER_ORDER.NAME,
+  [MEMBER.OFFICER]: GROUP_MEMBER_ORDER.OFFICER_NAME,
+  [MEMBER.AGE]: GROUP_MEMBER_ORDER.BIRTH,
 };
 
 const GroupInformation = ({
@@ -55,8 +76,20 @@ const GroupInformation = ({
     null
   );
 
-  // 데이터 로딩 상태
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [loadedPage, setLoadedPage] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
+  const [hasLoadError, setHasLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const groupId = selectedGroup.id;
+
+  const reloadMembers = () => {
+    setPage(1);
+    setLoadedPage(0);
+    setHasMore(false);
+    setHasLoadError(false);
+    setMembers([]);
+    setLoadAttempt((attempt) => attempt + 1);
+  };
 
   // 그룹에 속한 교인 목록
   const [members, setMembers] = useState<Member[]>([]);
@@ -76,6 +109,7 @@ const GroupInformation = ({
   };
 
   const onClickHeaderItem = (headerId: MEMBER) => {
+    reloadMembers();
     if (orderBy === headerId) {
       setOrderDirection(
         orderDirection === ORDER_DIRECTION.ASC
@@ -142,14 +176,7 @@ const GroupInformation = ({
       setIsEditShown(false);
       setEditName(BLANK);
 
-      const newMembers = members.map((member: Member) => {
-        if (member.id === newGroupLeaderId) {
-          return { ...member, groupRole: GROUP_ROLE.LEADER };
-        } else {
-          return { ...member, groupRole: GROUP_ROLE.NONE };
-        }
-      });
-      setMembers(newMembers);
+      reloadMembers();
 
       dispatch(setToastText(t_popup('saveComplete')));
       dispatch(setIsToastShown(true));
@@ -177,40 +204,66 @@ const GroupInformation = ({
     setStartDate(new Date());
   };
 
-  const fetchMembers = async () => {
-    if (isLoading || !selectedGroup.id) return; // 로딩 중에는 추가 요청 방지
-    setIsLoading(true);
+  useEffect(() => {
+    if (!churchId || !groupId) return;
 
-    try {
-      const response = await groupMembersApi.getGroupMembers({
-        churchId,
-        page,
-        take: 30,
-        groupId: selectedGroup.id as string,
-        orderDirection: orderDirection || undefined,
-      });
+    let active = true;
+    const api = new GroupMembersApi(false);
+    const direction =
+      orderBy === MEMBER.AGE && orderDirection
+        ? orderDirection === ORDER_DIRECTION.ASC
+          ? ORDER_DIRECTION.DESC
+          : ORDER_DIRECTION.ASC
+        : orderDirection;
 
-      const newMembers: Member[] = response.data.data;
+    const fetchMembers = async () => {
+      try {
+        const response = await api.getGroupMembers({
+          churchId,
+          groupId,
+          page,
+          take: PAGE_SIZE,
+          order: orderBy ? groupMemberOrder[orderBy] : undefined,
+          orderDirection: direction ?? undefined,
+        });
 
-      if (newMembers.length > 0) {
-        // 기존 데이터와 합치면서 중복 제거
-        const existingIds = new Set(members.map((member) => member.id));
-        const filteredNewMembers = newMembers.filter(
-          (member) => !existingIds.has(member.id)
-        );
-        setMembers([...members, ...filteredNewMembers]);
-        setPage((prev) => prev + 1); // 다음 페이지로 이동
+        if (!active) return;
+        const result = response.data?.data;
+        if (!Array.isArray(result) || result.some((member) => !member?.id)) {
+          setHasLoadError(true);
+          return;
+        }
+
+        const nextMembers: Member[] = result;
+        setMembers((current) => {
+          const membersById = new Map(
+            (page === 1 ? [] : current).map((member) => [member.id, member])
+          );
+          nextMembers.forEach((member) => membersById.set(member.id, member));
+          return Array.from(membersById.values());
+        });
+        setLoadedPage(page);
+        setHasMore(nextMembers.length === PAGE_SIZE);
+      } catch {
+        if (active) setHasLoadError(true);
       }
-    } catch (error) {
-      setThrownError(error instanceof Error ? error : new Error(String(error)));
-    } finally {
-      setIsLoading(false);
+    };
+
+    void fetchMembers();
+    return () => {
+      active = false;
+    };
+  }, [churchId, groupId, page, orderBy, orderDirection, loadAttempt]);
+
+  const loadMembers = () => {
+    if (!hasLoadError && hasMore && loadedPage === page) {
+      setPage(page + 1);
     }
   };
 
-  // 무한 스크롤로 데이터 추가 로드
-  const loadMembers = () => {
-    setPage(page + 1);
+  const retryMembers = () => {
+    setHasLoadError(false);
+    setLoadAttempt((attempt) => attempt + 1);
   };
 
   // 새로운 그룹원들 추가
@@ -230,8 +283,8 @@ const GroupInformation = ({
       );
       dispatch(fetchGroups());
 
-      // 목록 갱신 후 모달 닫기
-      await fetchMembers();
+      reloadMembers();
+      onClickAddModalClose();
 
       dispatch(setToastText(t_popup('saveComplete')));
       dispatch(setToastBackgroundColor(BLACK));
@@ -244,39 +297,12 @@ const GroupInformation = ({
       } else {
         setThrownError(new Error(String(error)));
       }
-    } finally {
-      setPage(1);
-      setTimeout(() => {
-        // 목록 갱신 후 모달 닫기
-        fetchMembers();
-        setSelectedMembers([]);
-        setStartDate(new Date());
-        setIsAddModalShown(false);
-      });
     }
   };
 
-  // 교인 불러오기
-  useEffect(() => {
-    fetchMembers();
-  }, [page]);
-
-  useEffect(() => {
-    setMembers([]);
-    setPage(1);
-  }, [orderBy, orderDirection]);
-
-  useEffect(() => {
-    setMembers([]);
-    setPage(1);
-    setTimeout(() => {
-      fetchMembers();
-    });
-  }, [selectedGroup.id]);
-
   useEffect(() => {
     setEditName(selectedGroup.name);
-  }, [selectedGroup]);
+  }, [selectedGroup.name]);
 
   const props = {
     selectedGroup,
@@ -301,7 +327,9 @@ const GroupInformation = ({
     onClickAddModalOpen,
     onClickAddModalClose,
     onClickSaveNewMembers,
-    fetchMembers,
+    isLoading: loadedPage !== page && !hasLoadError,
+    hasLoadError,
+    retryMembers,
   };
 
   return (

@@ -64,6 +64,9 @@ type GroupInformationViewProps = {
   selectedMembers: Member[];
   setSelectedMembers: Dispatch<SetStateAction<Member[]>>;
   loadMembers: () => void;
+  isLoading: boolean;
+  hasLoadError: boolean;
+  retryMembers: () => void;
   editName: string;
   isAddModalShown: boolean;
   isEditShown: boolean;
@@ -92,6 +95,9 @@ const GroupInformationView = ({
   selectedMembers,
   setSelectedMembers,
   loadMembers,
+  isLoading,
+  hasLoadError,
+  retryMembers,
   orderBy,
   orderDirection,
   startDate,
@@ -141,6 +147,16 @@ const GroupInformationView = ({
             />
           </ButtonContainer>
         </GroupInformationViewHeader>
+        {isLoading && <p role="status">{t('groupMembers.loading')}</p>}
+        {hasLoadError && (
+          <div role="alert">
+            <p>{t('groupMembers.error')}</p>
+            <Button text={t('fallback.retry')} onClick={retryMembers} />
+          </div>
+        )}
+        {!isLoading && !hasLoadError && members.length === 0 && (
+          <p role="status">{t('groupMembers.empty')}</p>
+        )}
         {/* 컨텐츠 */}
         {selectedGroup.id && (
           <TableContainer>

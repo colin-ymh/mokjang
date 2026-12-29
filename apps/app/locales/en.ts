@@ -1,4 +1,7 @@
 export default {
+  'groupMembers.loading': 'Loading group members…',
+  'groupMembers.error': 'Could not load group members.',
+  'groupMembers.empty': 'There are no members to show in this group.',
   'fallback.title': 'Something went wrong',
   'fallback.description': 'Please try again in a moment.',
   'fallback.retry': 'Try again',

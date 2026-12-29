@@ -1,4 +1,7 @@
 export default {
+  'groupMembers.loading': '그룹 명단을 불러오는 중…',
+  'groupMembers.error': '그룹 명단을 불러오지 못했습니다.',
+  'groupMembers.empty': '이 그룹에 표시할 교인이 없습니다.',
   'fallback.title': '문제가 발생했습니다',
   'fallback.description': '잠시 후 다시 시도해 주세요.',
   'fallback.retry': '다시 시도',

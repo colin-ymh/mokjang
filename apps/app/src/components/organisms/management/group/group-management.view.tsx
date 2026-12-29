@@ -29,6 +29,7 @@ const GroupManagementView = ({
         />
         {/* 그룹원 목록 */}
         <GroupInformation
+          key={selectedGroup.id}
           selectedGroup={selectedGroup}
           onClickGroup={onClickGroup}
         />

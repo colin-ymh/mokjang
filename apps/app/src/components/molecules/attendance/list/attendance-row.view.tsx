@@ -13,7 +13,6 @@ import {
   DAY,
   GRAY,
   LOCALE,
-  MAIN,
   MEDIA_MAX_WIDTH,
   REPEAT_PERIOD,
   SIZE,
@@ -55,20 +54,25 @@ const HeaderContainer = styled.div`
   flex-wrap: wrap;
   gap: 10px;
   justify-content: space-between;
+  align-items: center;
 `;
 
 const LeftContainer = styled.div`
   display: flex;
-  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
 `;
 
 const RightContainer = styled.div`
   display: flex;
   flex-wrap: wrap;
-  flex-direction: row;
+  align-items: center;
   gap: 10px;
-  position: relative;
+`;
+
+const DateField = styled.div`
+  flex: 0 0 120px;
 `;
 
 const DataContainer = styled.div<{ $isShown: boolean }>`
@@ -109,15 +113,11 @@ const GroupContainer = styled.div`
 const Chevron = styled(Svg.ChevronDown)<{
   $isOpened: boolean;
 }>`
-  cursor: pointer;
-  transform: rotate(${({ $isOpened }) => ($isOpened ? '180deg' : '360deg')});
-  width:25px;
-  height:25px;
-  stroke:${MAIN.DEFAULT}
+  width: 20px;
+  height: 20px;
+  stroke: ${GRAY.DARK};
   stroke-width: 2px;
-  color:${MAIN.DEFAULT}
-  transform: translateY(-50%)
-    rotate(${({ $isOpened }) => ($isOpened ? '180deg' : '360deg')});
+  transform: rotate(${({ $isOpened }) => ($isOpened ? '180deg' : '0deg')});
   transition: transform 0.2s ease;
 `;
 
@@ -239,36 +239,41 @@ const AttendanceRow = ({
                 isOpened={isGroupModalShown}
                 onClick={onClickOpenGroupModal}
                 width={120}
+                height={40}
               />
             </LeftContainer>
             <RightContainer>
               {/* 시작 날짜 */}
-              <CustomDatePicker
-                selected={
-                  worshipEnrollmentFilter.fromSessionDate
-                    ? getDateFromDateString(
-                        worshipEnrollmentFilter.fromSessionDate
-                      )
-                    : null
-                }
-                onChange={onChangeFromDate}
-                placeholderText={t('startDate')}
-                width={120}
-              />
+              <DateField>
+                <CustomDatePicker
+                  selected={
+                    worshipEnrollmentFilter.fromSessionDate
+                      ? getDateFromDateString(
+                          worshipEnrollmentFilter.fromSessionDate
+                        )
+                      : null
+                  }
+                  onChange={onChangeFromDate}
+                  placeholderText={t('startDate')}
+                  height={40}
+                />
+              </DateField>
 
               {/* 종료 날짜 */}
-              <CustomDatePicker
-                selected={
-                  worshipEnrollmentFilter.toSessionDate
-                    ? getDateFromDateString(
-                        worshipEnrollmentFilter.toSessionDate
-                      )
-                    : null
-                }
-                onChange={onChangeToDate}
-                placeholderText={t('endDate')}
-                width={120}
-              />
+              <DateField>
+                <CustomDatePicker
+                  selected={
+                    worshipEnrollmentFilter.toSessionDate
+                      ? getDateFromDateString(
+                          worshipEnrollmentFilter.toSessionDate
+                        )
+                      : null
+                  }
+                  onChange={onChangeToDate}
+                  placeholderText={t('endDate')}
+                  height={40}
+                />
+              </DateField>
 
               {/* 기간 드롭다운 */}
               <Dropdown
@@ -278,11 +283,10 @@ const AttendanceRow = ({
                 width={100}
               />
               <Button
-                icon={
-                  <Chevron $isOpened={isStatisticOpened} color={GRAY.DARK} />
-                }
+                icon={<Chevron $isOpened={isStatisticOpened} />}
                 onClick={onClickStatisticChevron}
                 width={40}
+                height={40}
                 backgroundColor={WHITE}
                 borderColor={GRAY.LIGHT}
               />
