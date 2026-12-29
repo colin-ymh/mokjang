@@ -9,6 +9,8 @@ import { AuthApi, IS_TEST } from '@/api/auth/auth.api';
 import {
   getFormattedName,
   getFormattedPhone,
+  getIsWellFormedName,
+  getIsWellFormedPhone,
   IS_PRODUCTION,
 } from '@mokjang/utils';
 import { UserApi } from '@/api/user/user.api';
@@ -35,8 +37,7 @@ const Register = () => {
   // 인증 시간 타이머
   const [second, setSecond] = useState<number>(0);
 
-  // 이름
-  const [name, setName] = useState<string>('');
+  const [nameDraft, setNameDraft] = useState('');
   // 전화번호
   const [mobilePhone, setMobilePhone] = useState<string>('');
   // 인증번호
@@ -51,9 +52,15 @@ const Register = () => {
   // 제3자 동의
   const [isThirdConsent, setIsThirdConsent] = useState<boolean>(false);
 
-  // 이름 변경 이벤트
+  // 모바일 한글 키보드가 조합 중인 문자열을 입력 필드에 그대로 유지한다.
+  const name = getFormattedName(nameDraft.normalize('NFC')).trim();
+  const canRequestVerification =
+    !isVerified &&
+    getIsWellFormedName(name) &&
+    getIsWellFormedPhone(mobilePhone);
+
   const onChangeName = (event: ChangeEvent<HTMLInputElement>) => {
-    setName(getFormattedName(event.target.value));
+    setNameDraft(event.currentTarget.value);
   };
 
   // 전화번호 변경 이벤트
@@ -72,6 +79,9 @@ const Register = () => {
 
   // 요청 버튼
   const onClickRequest = async () => {
+    if (!canRequestVerification) return;
+
+    setNameDraft(name);
     try {
       const response = await authApi.getVerificationRequest(
         {},
@@ -169,7 +179,8 @@ const Register = () => {
   }, [isRequested, second]);
 
   const props = {
-    name,
+    nameDraft,
+    canRequestVerification,
     mobilePhone,
     verifyNumber,
     second,

@@ -9,12 +9,7 @@ import {
   MainText,
 } from '@mokjang/components';
 import { CURSOR, GRAY, GREEN, LOCALE, MAIN, WHITE } from '@mokjang/constants';
-import {
-  getIsWellFormedName,
-  getIsWellFormedPhone,
-  getMinuteFromSecond,
-  getTranslatedVerifyNumber,
-} from '@mokjang/utils';
+import { getMinuteFromSecond, getTranslatedVerifyNumber } from '@mokjang/utils';
 
 import { useI18n, useScopedI18n } from '../../../../locales/client';
 import { usePathname } from 'next/navigation';
@@ -91,7 +86,8 @@ const ConsentItemContainer = styled.div`
 `;
 
 type UserRegisterListViewProps = {
-  name: string;
+  nameDraft: string;
+  canRequestVerification: boolean;
   mobilePhone: string;
   verifyNumber: string;
   second: number;
@@ -112,7 +108,8 @@ type UserRegisterListViewProps = {
 };
 
 const RegisterView = ({
-  name,
+  nameDraft,
+  canRequestVerification,
   mobilePhone,
   verifyNumber,
   second,
@@ -152,8 +149,11 @@ const RegisterView = ({
         <InputContainer>
           {/* 이름 */}
           <LabelInput
-            value={name}
+            value={nameDraft}
             label={t('name')}
+            aria-label={t('name')}
+            name="name"
+            autoComplete="name"
             height={40}
             onChange={onChangeName}
             disabled={isVerified}
@@ -174,19 +174,9 @@ const RegisterView = ({
                 width="auto"
                 onClick={onClickRequest}
                 backgroundColor={
-                  !isVerified &&
-                  getIsWellFormedName(name) &&
-                  getIsWellFormedPhone(mobilePhone)
-                    ? MAIN.DEFAULT
-                    : GRAY.SEMI_LIGHT
+                  canRequestVerification ? MAIN.DEFAULT : GRAY.SEMI_LIGHT
                 }
-                disabled={
-                  !(
-                    !isVerified &&
-                    getIsWellFormedName(name) &&
-                    getIsWellFormedPhone(mobilePhone)
-                  )
-                }
+                disabled={!canRequestVerification}
               />
             </RowContainer>
             {/* 인증번호 */}
