@@ -19,6 +19,7 @@ import {
 } from '../../../constants/layout/header';
 import {
   CHURCH_CONTENT_ID,
+  MANAGER_CONTENT_ID,
   MEMBER_CONTENT_ID,
   TASK_CONTENT_ID,
   VISITATION_CONTENT_ID,
@@ -70,6 +71,9 @@ const App = () => {
         targetPath = `/management/${MANAGEMENT_HEADER_ID.CHURCH}/${CHURCH_CONTENT_ID.CHURCH}`;
       } else if (headerId === MANAGEMENT_HEADER_ID.CHURCH && !contentId) {
         targetPath = `/management/${MANAGEMENT_HEADER_ID.CHURCH}/${CHURCH_CONTENT_ID.CHURCH}`;
+      }
+      if (headerId === MANAGEMENT_HEADER_ID.MANAGER && !contentId) {
+        targetPath = `/management/${MANAGEMENT_HEADER_ID.MANAGER}/${MANAGER_CONTENT_ID.MANAGER}`;
       }
     }
 

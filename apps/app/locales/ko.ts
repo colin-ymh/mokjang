@@ -1,4 +1,7 @@
 export default {
+  'fallback.title': '문제가 발생했습니다',
+  'fallback.description': '잠시 후 다시 시도해 주세요.',
+  'fallback.retry': '다시 시도',
   'mobilePeople.noFamily': '연결된 가족이 없습니다.',
   'mobilePeople.noHistory': '등록된 이력이 없습니다.',
   'mobilePeople.familyRelation': '가족 관계',

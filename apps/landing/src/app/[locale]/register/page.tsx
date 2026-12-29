@@ -2,33 +2,70 @@
 
 import { useEffect, useState } from 'react';
 
-import { usePageRouter } from '../../../../../../packages/utils/src';
+import { useParams, useRouter } from 'next/navigation';
+import { isMobileKakaoBrowser } from '../kakao-browser-gate';
 import PageLayout from '@/components/organisms/layout/page-layout';
 import Register from '@/components/organisms/register/register';
 import { AuthApi } from '@/api/auth/auth.api';
+import { CustomError } from '@/api/error/error';
+import ErrorFallback from '../../error';
 
 export default function RegisterPage() {
-  const authApi = new AuthApi(false);
-  const router = usePageRouter();
+  const router = useRouter();
+  const { locale } = useParams<{ locale: string }>();
 
   const [isTemporal, setIsTemporal] = useState<boolean>(false);
 
-  const fetchTemporalToken = async () => {
-    try {
-      const { data: isTemp } = await authApi.getIsTemporalToken();
-      if (isTemp) {
-        setIsTemporal(true);
-      } else {
-        router.push('/');
-      }
-    } catch (error) {
-      router.push('/');
-    }
-  };
+  const [hasLoadError, setHasLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   useEffect(() => {
-    fetchTemporalToken();
-  }, []);
+    if (isMobileKakaoBrowser(navigator.userAgent)) return;
+
+    let active = true;
+    const authApi = new AuthApi(false);
+
+    authApi
+      .getIsTemporalToken()
+      .then(({ data }) => {
+        if (!active) return;
+        if (data === true) {
+          setIsTemporal(true);
+        } else if (data === false) {
+          router.replace(`/${locale}`);
+        } else {
+          setHasLoadError(true);
+        }
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        if (
+          error instanceof CustomError &&
+          [401, 403].includes(error.statusCode)
+        ) {
+          router.replace(`/${locale}`);
+        } else {
+          setHasLoadError(true);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [loadAttempt, locale, router]);
+
+  if (hasLoadError) {
+    return (
+      <PageLayout>
+        <ErrorFallback
+          reset={() => {
+            setHasLoadError(false);
+            setLoadAttempt((attempt) => attempt + 1);
+          }}
+        />
+      </PageLayout>
+    );
+  }
 
   if (!isTemporal) {
     return <div></div>;

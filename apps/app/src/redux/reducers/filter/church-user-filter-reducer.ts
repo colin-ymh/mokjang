@@ -132,7 +132,11 @@ export const fetchChurchUsers = createAsyncThunk<
           })
         : await churchUsersApi.getChurchUsers(commonParams);
 
-      return response.data.data;
+      const users = response.data?.data;
+      if (!Array.isArray(users) || users.some((user) => !user?.id)) {
+        return rejectWithValue('Invalid church users response');
+      }
+      return users;
     } catch (error) {
       let message = '관리자 목록을 불러오는 중 오류가 발생했습니다.';
 

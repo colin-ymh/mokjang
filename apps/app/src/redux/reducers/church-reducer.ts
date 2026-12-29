@@ -1,6 +1,13 @@
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { ALL, BLANK, ORDER_DIRECTION } from '@mokjang/constants';
-import { Church, DEFAULT_CHURCH, Group, Ministry, MinistryGroup, Officer, } from '@mokjang/models';
+import {
+  Church,
+  DEFAULT_CHURCH,
+  Group,
+  Ministry,
+  MinistryGroup,
+  Officer,
+} from '@mokjang/models';
 import { RootState } from '../store';
 import { getOrderedGroups } from '../../utils/group';
 import { OfficersApi } from '../../api/management/officer/officers.api';
@@ -68,13 +75,22 @@ export const fetchGroups = createAsyncThunk<
   try {
     const orderedGroups = await getOrderedGroups(churchId);
 
+    const countMembers = (groups: Group[]): number =>
+      groups.reduce(
+        (total, group) =>
+          total +
+          (group.membersCount ?? 0) +
+          countMembers(group.childGroups ?? []),
+        0
+      );
+
     const allGroup: Group = {
       id: ALL, // 고유 ID (임의로 0으로 설정)
       name: ALL,
       order: 0,
       parentGroupId: null,
       childGroups: orderedGroups, // 모든 그룹을 하위 그룹으로 설정
-      membersCount: 0,
+      membersCount: countMembers(orderedGroups),
       churchId,
       childGroupIds: [],
       leaderMemberId: BLANK,

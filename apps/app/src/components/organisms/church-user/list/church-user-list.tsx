@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import ErrorFallback from '@/app/error';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../../../redux/store';
 import {
@@ -48,6 +49,8 @@ const ChurchUserList = ({ isManager = false }: UserListProps) => {
 
   const [thrownError, setThrownError] = useState<Error | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [hasLoadError, setHasLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [isChurchUserInformationShown, setIsChurchUserInformationShown] =
     useState(false);
 
@@ -86,30 +89,35 @@ const ChurchUserList = ({ isManager = false }: UserListProps) => {
 
   // 필터 변경 시 첫 페이지 데이터 로드
   useEffect(() => {
+    let active = true;
+
     const fetchInitialUsers = async () => {
-      try {
-        const result = await dispatch(
-          fetchChurchUsers({ currentPage: 1, isManager })
-        );
-        if (fetchChurchUsers.fulfilled.match(result)) {
-          dispatch(setChurchUsers(result.payload));
-          dispatch(setChurchUserPage(1));
-        }
-      } catch (error) {
-        const msg = error instanceof Error ? error.message : String(error);
-        dispatch(setToastText(msg));
-        dispatch(setToastBackgroundColor(DESTRUCTIVE.DEFAULT));
-        dispatch(setIsToastShown(true));
+      const result = await dispatch(
+        fetchChurchUsers({ currentPage: 1, isManager })
+      );
+      if (!active) return;
+
+      if (fetchChurchUsers.fulfilled.match(result)) {
+        dispatch(setChurchUsers(result.payload));
+        dispatch(setChurchUserPage(1));
+        setHasLoadError(false);
+      } else {
+        setHasLoadError(true);
       }
     };
 
     fetchInitialUsers();
+    return () => {
+      active = false;
+    };
   }, [
+    dispatch,
     churchId,
     churchUserFilter,
     churchUserOrderBy,
     churchUserOrderDirection,
     isManager,
+    loadAttempt,
   ]);
 
   const onClickUserItem = async (user: ChurchUser) => {
@@ -208,6 +216,12 @@ const ChurchUserList = ({ isManager = false }: UserListProps) => {
       onClickDelete,
     },
   };
+
+  if (hasLoadError) {
+    return (
+      <ErrorFallback reset={() => setLoadAttempt((attempt) => attempt + 1)} />
+    );
+  }
 
   return <ChurchUserListView {...props} />;
 };

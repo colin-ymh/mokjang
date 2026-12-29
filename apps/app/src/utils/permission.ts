@@ -36,20 +36,16 @@ export const getPermissionScopeTitle = (
   t: (key: string, ...args: any[]) => string,
   scopes: PermissionScope[]
 ) => {
-  if (!scopes || scopes?.length === 0) {
-    return t('none');
-  } else if (scopes.length === 1) {
-    if (scopes[0].isAllGroups) {
-      return t('all');
-    } else {
-      return scopes[0].group.name;
-    }
-  } else {
-    const title = scopes[0].group.name;
-    const count = scopes.length - 1;
+  if (scopes?.some((scope) => scope?.isAllGroups)) return t('all');
 
-    return `${title} + ${count}`;
-  }
+  const names =
+    scopes?.flatMap((scope) =>
+      scope?.group?.name ? [scope.group.name] : []
+    ) ?? [];
+  if (names.length === 0) return t('none');
+  if (names.length === 1) return names[0];
+
+  return `${names[0]} + ${names.length - 1}`;
 };
 
 export const getPermissionUnitId = (

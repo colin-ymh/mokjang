@@ -101,6 +101,12 @@ const ProfileItem = styled.div`
   cursor: pointer;
 `;
 
+const ProfileChevron = styled(Chevron)`
+  position: static;
+  flex-shrink: 0;
+  transform: rotate(${({ $isOpened }) => ($isOpened ? '180deg' : '0deg')});
+`;
+
 export type HeaderViewProps = {
   focusedContent: MAIN_CONTENT_ID | undefined;
   onClickMenu: (
@@ -214,12 +220,11 @@ const HeaderView = ({
               <ProfileItem onClick={onClickProfile}>
                 <ProfileImage
                   value={user.churchUser[0]?.member?.profileImageUrl}
-                  onClick={onClickProfile}
                 />
                 <MainText cursor={CURSOR.POINTER} fontWeight={500} ellipsis>
                   {user.name}
                 </MainText>
-                <Chevron $isOpened={isProfileOpened} />
+                <ProfileChevron $isOpened={isProfileOpened} />
               </ProfileItem>
               {isProfileOpened && (
                 <ProfileModal onClickClose={onClickProfileClose} />

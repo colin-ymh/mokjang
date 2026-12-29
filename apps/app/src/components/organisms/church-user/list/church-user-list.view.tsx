@@ -124,7 +124,7 @@ const ChurchUserListView = (props: UserListViewProps) => {
         headerLeft={
           <ProfileContainer>
             <ProfileImage
-              value={targetChurchUser.member.profileImageUrl}
+              value={targetChurchUser.member?.profileImageUrl}
               width={60}
               height={60}
             />

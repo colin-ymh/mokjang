@@ -15,7 +15,7 @@ const GroupListContainer = styled.div<{ height: number }>`
 
 type GroupListViewProps = {
   groups: Group[];
-  closedGroups: Set<number>;
+  closedGroups: Set<string>;
   selectedGroupId: string | null;
   onClickGroup: (group: Group) => void;
   onClickToggle: (id: string) => void;

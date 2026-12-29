@@ -23,7 +23,7 @@ type ManagementGroupItemProps = {
   level: number;
   selectedGroupId: string | null;
   onClickGroup: (group: Group) => void;
-  closedGroups: Set<number>;
+  closedGroups: Set<string>;
   onClickToggle: (id: string) => void;
 };
 
@@ -41,7 +41,7 @@ const ManagementGroupItem = ({
   const churchId = useSelector((state: RootState) => state.church.churchId);
 
   const isHaveChildren = group.childGroups && group.childGroups.length > 0;
-  const isOpen = !closedGroups.has(parseInt(group.id as string));
+  const isOpen = !closedGroups.has(group.id ?? '');
 
   const [thrownError, setThrownError] = useState<Error | null>(null);
 

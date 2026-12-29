@@ -1,4 +1,13 @@
 export default {
+  'kakaoBrowser.title': 'Open in your browser',
+  'kakaoBrowser.description':
+    'Use your browser to sign up so you can switch back to KakaoTalk to check your verification code.',
+  'kakaoBrowser.open': 'Open in browser',
+  'kakaoBrowser.menu':
+    'If the browser does not open, choose Open in another browser from the KakaoTalk menu. If you were signing up, start again from the login page.',
+  'fallback.title': 'Something went wrong',
+  'fallback.description': 'Please try again in a moment.',
+  'fallback.retry': 'Try again',
   name: 'Name',
   mobilePhone: 'Mobile Phone',
   verifyNumber: 'Verify Number',

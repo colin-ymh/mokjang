@@ -1,4 +1,7 @@
 export default {
+  'fallback.title': 'Something went wrong',
+  'fallback.description': 'Please try again in a moment.',
+  'fallback.retry': 'Try again',
   'mobilePeople.noFamily': 'No family members linked.',
   'mobilePeople.noHistory': 'No history recorded.',
   'mobilePeople.familyRelation': 'Family relationship',

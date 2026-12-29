@@ -1,4 +1,13 @@
 export default {
+  'kakaoBrowser.title': '브라우저 앱에서 열어 주세요',
+  'kakaoBrowser.description':
+    '브라우저 앱에서 가입하면 카카오톡으로 온 인증번호를 확인하기 편합니다.',
+  'kakaoBrowser.open': '브라우저 앱에서 열기',
+  'kakaoBrowser.menu':
+    '전환되지 않으면 카카오톡 메뉴에서 ‘다른 브라우저로 열기’를 선택해 주세요. 가입 화면이었다면 로그인부터 다시 시작해 주세요.',
+  'fallback.title': '문제가 발생했습니다',
+  'fallback.description': '잠시 후 다시 시도해 주세요.',
+  'fallback.retry': '다시 시도',
   name: '이름',
   mobilePhone: '전화번호',
   verifyNumber: '인증번호',

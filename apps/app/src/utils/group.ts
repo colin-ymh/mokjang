@@ -21,19 +21,36 @@ export const getOrderedGroups = async (churchId: string) => {
   // 최상위 그룹 배열
   let groups: Group[] = [];
   // 탐색할 부모 그룹 ID 스택 (최초에는 최상위 그룹)
-  let parentGroupIds: (string | undefined)[] = [undefined];
+  const parentGroupIds: (string | undefined)[] = [undefined];
 
   // BFS/DFS 형태로 모든 그룹을 불러와서 트리 구조로 삽입
   while (parentGroupIds.length > 0) {
     const parentGroupId = parentGroupIds.pop();
 
-    const response = await groupsApi.getGroups({ churchId, parentGroupId });
-    const newGroups: Group[] = response.data.data;
+    const newGroups: Group[] = [];
+    const seen = new Set<Group['id']>();
+    const take = 30;
 
-    // order 기준으로 우선 정렬
-    newGroups.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    for (let page = 1; ; page++) {
+      const response = await groupsApi.getGroups({
+        churchId,
+        parentGroupId,
+        take,
+        page,
+      });
+      const pageGroups: Group[] = response.data.data;
+      const uniqueGroups = pageGroups.filter((group) => {
+        if (seen.has(group.id)) return false;
+        seen.add(group.id);
+        return true;
+      });
+      newGroups.push(...uniqueGroups);
+
+      if (pageGroups.length < take || uniqueGroups.length === 0) break;
+    }
 
     for (const newGroup of newGroups) {
+      newGroup.childGroups = [];
       // 부모 그룹이 있으면 해당 부모의 childGroups 배열에 삽입
       if (newGroup.parentGroupId) {
         const parent = getGroupById(groups, newGroup.parentGroupId);
@@ -48,7 +65,7 @@ export const getOrderedGroups = async (churchId: string) => {
       }
 
       // 하위 그룹이 있으면 다시 스택에 추가
-      if (newGroup.childGroupIds.length > 0) {
+      if (newGroup.childGroupIds?.length > 0) {
         parentGroupIds.push(newGroup.id as string);
       }
     }

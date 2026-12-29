@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
-import { RootState } from '../../../../redux/store';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '../../../../redux/store';
 import GroupManagementView from './group-management.view';
 import { DEFAULT_GROUP, Group } from '@mokjang/models';
 import { BLANK } from '@mokjang/constants';
+import { fetchGroups } from '@/redux/reducers/church-reducer';
+import { getGroup } from '@/utils/group';
 
 type GroupManagementProps = {};
 
 const GroupManagement = ({}: GroupManagementProps) => {
-  const { groups } = useSelector((state: RootState) => state.church);
+  const dispatch = useDispatch<AppDispatch>();
+  const { churchId, groups } = useSelector((state: RootState) => state.church);
 
   // 선택된 그룹
   const [selectedGroup, setSelectedGroup] = useState<Group>(DEFAULT_GROUP);
@@ -18,31 +21,18 @@ const GroupManagement = ({}: GroupManagementProps) => {
     setSelectedGroup(group);
   };
 
-  // 직분 불러오기
-  const fetchGroup = () => {
-    if (selectedGroup.id) {
-      const newGroup = groups.find((group) => group.id === selectedGroup.id);
-      if (newGroup) {
-        setSelectedGroup(newGroup);
-      }
-    } else {
-      setSelectedGroup(DEFAULT_GROUP);
-    }
-  };
+  useEffect(() => {
+    if (churchId) dispatch(fetchGroups());
+  }, [churchId, dispatch]);
 
   useEffect(() => {
-    if (groups) {
-      if (selectedGroup.id !== BLANK && selectedGroup.id !== null) {
-        fetchGroup();
-      } else if (
-        groups.length > 0 &&
-        groups[0]?.childGroups &&
-        groups[0]?.childGroups.length > 0
-      ) {
-        // console.log(groups);
-        setSelectedGroup(groups[0].childGroups[0]);
+    setSelectedGroup((current) => {
+      if (current.id && current.id !== BLANK) {
+        const updated = getGroup(current.id, groups);
+        if (updated.id === current.id) return updated;
       }
-    }
+      return groups[0]?.childGroups?.[0] ?? DEFAULT_GROUP;
+    });
   }, [groups]);
 
   const props = {

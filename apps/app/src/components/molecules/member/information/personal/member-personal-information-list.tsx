@@ -30,6 +30,7 @@ import {
 import { GroupHistoryApi } from '@/api/history/group-history.api';
 import { OfficerHistoryApi } from '@/api/history/officer-history.api';
 import MemberMinistryList from './member-ministry-list';
+import { fetchGroups } from '@/redux/reducers/church-reducer';
 
 type MemberPersonalInformationListProps = {};
 
@@ -159,6 +160,8 @@ const MemberPersonalInformationList =
           );
         }
 
+        dispatch(fetchGroups());
+
         const response = await membersApi.getMember({
           churchId,
           memberId: targetMember.id,
@@ -196,11 +199,11 @@ const MemberPersonalInformationList =
     const onClickGroupConfirmOpen = () => setIsGroupConfirmOpened(true);
     const onClickGroupConfirmClose = () => setIsGroupConfirmOpened(false);
 
-    const onClickDeleteGroup = () => {
+    const onClickDeleteGroup = async () => {
       if (!targetMember.groupId) return;
 
       try {
-        groupMembersApi.deleteGroupMember(
+        await groupMembersApi.deleteGroupMember(
           {
             churchId,
             groupId: targetMember.groupId,
@@ -210,6 +213,8 @@ const MemberPersonalInformationList =
             endDate: getDateStringFromDate(new Date()),
           }
         );
+
+        dispatch(fetchGroups());
 
         const newTargetMember = {
           ...targetMember,

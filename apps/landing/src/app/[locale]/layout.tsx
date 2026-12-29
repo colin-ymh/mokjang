@@ -1,3 +1,4 @@
+import KakaoBrowserGate from './kakao-browser-gate';
 import TranslateProvider from './provider';
 
 export default function LocaleLayout({
@@ -5,5 +6,9 @@ export default function LocaleLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <TranslateProvider>{children}</TranslateProvider>;
+  return (
+    <TranslateProvider>
+      <KakaoBrowserGate>{children}</KakaoBrowserGate>
+    </TranslateProvider>
+  );
 }

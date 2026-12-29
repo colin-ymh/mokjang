@@ -93,12 +93,18 @@ export async function POST(req: NextRequest) {
           .filter(Boolean)
           .join('/');
 
-        const { data, error } = await supabase.storage
-          .from(bucket)
-          .createSignedUploadUrl(path);
+        const storage = supabase.storage.from(bucket);
+        const { data, error } = await storage.createSignedUploadUrl(path);
 
         if (error) throw error;
-        return { path, token: data.token };
+        if (bucket !== 'profile') return { path, token: data.token };
+
+        return {
+          path,
+          token: data.token,
+          signedUrl: data.signedUrl,
+          publicUrl: storage.getPublicUrl(path).data.publicUrl,
+        };
       })
     );
 

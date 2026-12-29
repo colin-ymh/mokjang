@@ -19,18 +19,16 @@ const GroupList = ({
   const { groups } = useSelector((state: RootState) => state.church);
 
   // 닫혀있는 그룹들
-  const [closedGroups, setClosedGroups] = useState<Set<number>>(new Set());
+  const [closedGroups, setClosedGroups] = useState<Set<string>>(new Set());
 
   // 그룹 열고 닫기
   const onClickToggle = (id: string) => {
-    const ID = parseInt(id);
-
     setClosedGroups((prevClosedGroups) => {
       const newClosedGroups = new Set(prevClosedGroups);
-      if (newClosedGroups.has(ID)) {
-        newClosedGroups.delete(ID); // 이미 닫혀있으면 열기
+      if (newClosedGroups.has(id)) {
+        newClosedGroups.delete(id); // 이미 닫혀있으면 열기
       } else {
-        newClosedGroups.add(ID); // 닫힌 상태로 추가
+        newClosedGroups.add(id); // 닫힌 상태로 추가
       }
       return newClosedGroups;
     });
