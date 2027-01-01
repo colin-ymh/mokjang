@@ -20,6 +20,9 @@ type ChurchState = {
   ministryGroups: MinistryGroup[];
   ministries: Ministry[];
   groups: Group[];
+  hasOfficersError: boolean;
+  hasGroupsError: boolean;
+  hasMinistryGroupsError: boolean;
 };
 
 const initialState: ChurchState = {
@@ -29,6 +32,9 @@ const initialState: ChurchState = {
   ministryGroups: [],
   ministries: [],
   groups: [],
+  hasOfficersError: false,
+  hasGroupsError: false,
+  hasMinistryGroupsError: false,
 };
 
 // **비동기 Thunk 액션: 직분 다시 불러오기**
@@ -162,16 +168,37 @@ const ChurchSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
+    builder.addCase(fetchOfficers.pending, (state) => {
+      state.hasOfficersError = false;
+    });
     builder.addCase(fetchOfficers.fulfilled, (state, action) => {
       state.officers = action.payload;
+      state.hasOfficersError = false;
+    });
+    builder.addCase(fetchOfficers.rejected, (state) => {
+      state.hasOfficersError = true;
     });
 
+    builder.addCase(fetchGroups.pending, (state) => {
+      state.hasGroupsError = false;
+    });
     builder.addCase(fetchGroups.fulfilled, (state, action) => {
       state.groups = action.payload;
+      state.hasGroupsError = false;
+    });
+    builder.addCase(fetchGroups.rejected, (state) => {
+      state.hasGroupsError = true;
     });
 
+    builder.addCase(fetchMinistryGroups.pending, (state) => {
+      state.hasMinistryGroupsError = false;
+    });
     builder.addCase(fetchMinistryGroups.fulfilled, (state, action) => {
       state.ministryGroups = action.payload;
+      state.hasMinistryGroupsError = false;
+    });
+    builder.addCase(fetchMinistryGroups.rejected, (state) => {
+      state.hasMinistryGroupsError = true;
     });
   },
 });

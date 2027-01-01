@@ -5,6 +5,12 @@ import qs from 'qs';
 import authorizeAxios from '../../authorize-axios';
 import { IS_PRODUCTION, SERVER_URL, TEST_SERVER_URL } from '@mokjang/utils';
 
+export enum MINISTRY_GROUP_MEMBER_ORDER {
+  MINISTRY_NAME = 'ministryName',
+  NAME = 'name',
+  BIRTH = 'birth',
+}
+
 type GetMinistryGroupMembersSearchParams = {
   churchId: string;
   take?: number;
@@ -18,6 +24,7 @@ type GetMinistryGroupMembersParams = {
   churchId: string;
   take?: number;
   page?: number;
+  order?: MINISTRY_GROUP_MEMBER_ORDER;
   orderDirection?: ORDER_DIRECTION;
   ministryGroupId: string;
 };
@@ -124,6 +131,7 @@ export class MinistryGroupMembersApi {
       churchId,
       take = 30,
       page = 1,
+      order,
       orderDirection,
       ministryGroupId,
     } = params;
@@ -132,6 +140,7 @@ export class MinistryGroupMembersApi {
       Object.entries({
         take,
         page,
+        order,
         orderDirection,
       }).filter(
         ([_, value]) =>

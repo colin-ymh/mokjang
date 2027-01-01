@@ -14,28 +14,26 @@ import {
 
 export type MinistryManagementMemberTableProps = {
   members: Member[];
-  loadMembers: () => void;
   orderBy: MEMBER | null;
   orderDirection: ORDER_DIRECTION | null;
   onClickHeaderItem: (headerId: MEMBER) => void;
   type: CHURCH_CONTENT_ID;
   leaderMemberId?: string;
   ministries: Ministry[];
-  fetchMembers: () => void;
+  onMemberMinistryChanged: (memberId: string, ministryId: string) => void;
   fetchMinistries: () => void;
   selectedMinistryGroup: MinistryGroup;
 };
 
 const MinistryManagementMemberTable = ({
   members,
-  loadMembers,
   orderBy,
   orderDirection,
   onClickHeaderItem,
   type,
   leaderMemberId,
   ministries,
-  fetchMembers,
+  onMemberMinistryChanged,
   fetchMinistries,
   selectedMinistryGroup,
 }: MinistryManagementMemberTableProps) => {
@@ -49,17 +47,6 @@ const MinistryManagementMemberTable = ({
   if (thrownError) {
     throw thrownError;
   }
-
-  const onScroll = () => {
-    if (scrollRef.current) {
-      const { scrollTop, scrollHeight, clientHeight } = scrollRef.current;
-
-      // 스크롤이 최하단에 도달했는지 확인
-      if (scrollTop + clientHeight >= scrollHeight - 10) {
-        loadMembers(); // 데이터를 추가로 로드
-      }
-    }
-  };
 
   const onChangeMinistry = async (ministryId: string, member: Member) => {
     try {
@@ -86,7 +73,7 @@ const MinistryManagementMemberTable = ({
         );
       }
 
-      fetchMembers();
+      onMemberMinistryChanged(member.id, ministryId);
       fetchMinistries();
     } catch (error) {
       if (error instanceof Error) {
@@ -109,7 +96,6 @@ const MinistryManagementMemberTable = ({
   const props = {
     members,
     scrollRef,
-    onScroll,
     orderBy,
     orderDirection,
     onClickHeaderItem,

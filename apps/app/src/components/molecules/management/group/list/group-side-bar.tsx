@@ -44,7 +44,9 @@ const GroupSideBar = ({ selectedGroup, onClickGroup }: GroupSideBarProps) => {
   const t_popup = useScopedI18n('popup');
   const dispatch = useDispatch<AppDispatch>();
   const groupsApi = new GroupsApi(false);
-  const { churchId } = useSelector((state: RootState) => state.church);
+  const { churchId, hasGroupsError } = useSelector(
+    (state: RootState) => state.church
+  );
 
   // 새로 추가할 그룹명
   const [newGroupName, setNewGroupName] = useState<string>(BLANK);
@@ -120,6 +122,17 @@ const GroupSideBar = ({ selectedGroup, onClickGroup }: GroupSideBarProps) => {
           disabled={!getIsWellFormedTitle(newGroupName)}
         />
       </AddContainer>
+      {hasGroupsError && (
+        <div role="alert">
+          <p>{t('managementList.error')}</p>
+          <Button
+            text={t('fallback.retry')}
+            onClick={() => dispatch(fetchGroups())}
+            width={'auto'}
+            height={30}
+          />
+        </div>
+      )}
       {/* 그룹 목록 */}
       <GroupList
         selectedGroupId={selectedGroup.id}

@@ -29,6 +29,7 @@ const MinistryGroupManagementView = ({
         />
         {/* 그룹원 목록 */}
         <MinistryGroupInformation
+          key={selectedMinistryGroup.id}
           selectedMinistryGroup={selectedMinistryGroup}
           onClickMinistryGroup={onClickMinistryGroup}
         />

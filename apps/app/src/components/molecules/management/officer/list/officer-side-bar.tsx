@@ -47,7 +47,9 @@ const OfficerSideBar = ({
   const t_popup = useScopedI18n('popup');
   const dispatch = useDispatch<AppDispatch>();
   const officersApi = new OfficersApi(false);
-  const { churchId } = useSelector((state: RootState) => state.church);
+  const { churchId, hasOfficersError } = useSelector(
+    (state: RootState) => state.church
+  );
 
   // 새로 추가할 그룹명
   const [newOfficerName, setNewOfficerName] = useState<string>(BLANK);
@@ -123,6 +125,17 @@ const OfficerSideBar = ({
           disabled={!getIsWellFormedTitle(newOfficerName)}
         />
       </AddContainer>
+      {hasOfficersError && (
+        <div role="alert">
+          <p>{t('managementList.error')}</p>
+          <Button
+            text={t('fallback.retry')}
+            onClick={() => dispatch(fetchOfficers())}
+            width={'auto'}
+            height={30}
+          />
+        </div>
+      )}
       {/* 그룹 목록 */}
       <OfficerList
         selectedOfficerId={selectedOfficer.id}

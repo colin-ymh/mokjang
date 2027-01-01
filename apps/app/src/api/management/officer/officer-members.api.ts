@@ -9,6 +9,7 @@ export enum OFFICER_MEMBER_ORDER {
   CREATED_AT = 'createdAt',
   UPDATED_AT = 'updatedAt',
   NAME = 'name',
+  BIRTH = 'birth',
 }
 
 type GetOfficerMembersParams = {

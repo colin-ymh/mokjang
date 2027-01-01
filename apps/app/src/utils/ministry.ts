@@ -29,11 +29,27 @@ export const getOrderedMinistryGroups = async (churchId: string) => {
   while (parentMinistryGroupIds.length > 0) {
     const parentMinistryGroupId = parentMinistryGroupIds.pop();
 
-    const response = await ministryGroupsApi.getMinistryGroups({
-      churchId,
-      parentMinistryGroupId,
-    });
-    const newMinistryGroups: MinistryGroup[] = response.data.data;
+    const newMinistryGroups: MinistryGroup[] = [];
+    const seen = new Set<MinistryGroup['id']>();
+    const take = 30;
+
+    for (let page = 1; ; page++) {
+      const response = await ministryGroupsApi.getMinistryGroups({
+        churchId,
+        parentMinistryGroupId,
+        take,
+        page,
+      });
+      const pageGroups: MinistryGroup[] = response.data.data;
+      const uniqueGroups = pageGroups.filter((group) => {
+        if (seen.has(group.id)) return false;
+        seen.add(group.id);
+        return true;
+      });
+      newMinistryGroups.push(...uniqueGroups);
+
+      if (pageGroups.length < take || uniqueGroups.length === 0) break;
+    }
 
     // order 기준으로 우선 정렬
     newMinistryGroups.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));

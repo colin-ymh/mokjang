@@ -29,6 +29,7 @@ const OfficerManagementView = ({
         />
         {/* 그룹원 목록 */}
         <OfficerInformation
+          key={selectedOfficer.id}
           selectedOfficer={selectedOfficer}
           onClickOfficer={onClickOfficer}
         />
