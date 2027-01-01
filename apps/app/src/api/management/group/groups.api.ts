@@ -5,19 +5,8 @@ import qs from 'qs';
 import authorizeAxios from '../../authorize-axios';
 import { IS_PRODUCTION, SERVER_URL, TEST_SERVER_URL } from '@mokjang/utils';
 
-enum GROUP_ORDER {
-  CREATED_AT = 'createdAt',
-  UPDATED_AT = 'updatedAt',
-  NAME = 'name',
-}
-
-type GetGroupsParams = {
+type GetAllGroupsParams = {
   churchId: string;
-  take?: number;
-  page?: number;
-  order?: GROUP_ORDER;
-  orderDirection?: ORDER_DIRECTION;
-  parentGroupId?: string;
 };
 
 type GetGroupParams = {
@@ -90,50 +79,19 @@ export class GroupsApi {
   }
 
   /**
-   * 교회의 소그룹들 불러오기
-   * @param {GetGroupsParams} params
+   * 교회의 소그룹 전체 불러오기 (계층 없는 배열)
+   * @param {GetAllGroupsParams} params
    * @returns {Promise<AxiosResponse>}
    */
-  public getGroups = async (
-    params: GetGroupsParams
+  public getAllGroups = async (
+    params: GetAllGroupsParams
   ): Promise<AxiosResponse> => {
-    const {
-      churchId,
-      take = 30,
-      page = 1,
-      order,
-      orderDirection,
-      parentGroupId,
-    } = params;
+    const { churchId } = params;
 
-    const queryParams: Record<string, any> = Object.fromEntries(
-      Object.entries({
-        take,
-        page,
-        order,
-        orderDirection,
-        parentGroupId,
-      }).filter(
-        ([_, value]) =>
-          value !== undefined &&
-          value !== '' &&
-          !(Array.isArray(value) && value.length === 0)
-      )
-    );
-
-    const url = `${this._url}/churches/${churchId}/management/groups`;
+    const url = `${this._url}/churches/${churchId}/management/groups/all`;
 
     try {
-      return await authorizeAxios.get(url, {
-        params: queryParams,
-        paramsSerializer: (params) => {
-          return qs.stringify(params, {
-            arrayFormat: 'repeat',
-            skipNulls: true,
-            encodeValuesOnly: true,
-          });
-        },
-      });
+      return await authorizeAxios.get(url);
     } catch (serverError: any) {
       if (serverError.response) {
         const { message, error, statusCode } = serverError.response.data;

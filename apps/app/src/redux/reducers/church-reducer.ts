@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ALL, BLANK, ORDER_DIRECTION } from '@mokjang/constants';
+import { ALL, BLANK } from '@mokjang/constants';
 import {
   Church,
   DEFAULT_CHURCH,
@@ -52,12 +52,7 @@ export const fetchOfficers = createAsyncThunk<
   }
 
   try {
-    const response = await officersApi.getOfficers({
-      churchId,
-      take: 50,
-      page: 1,
-      orderDirection: ORDER_DIRECTION.ASC,
-    });
+    const response = await officersApi.getAllOfficers({ churchId });
 
     return response.data.data;
   } catch (error) {

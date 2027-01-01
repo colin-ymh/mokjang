@@ -2,90 +2,28 @@ import { DEFAULT_GROUP, Group } from '@mokjang/models';
 import { GroupsApi } from '../api/management/group/groups.api';
 import { BLANK } from '@mokjang/constants';
 
-const getGroupById = (list: Group[], id: string): Group | undefined => {
-  for (const g of list) {
-    if (g.id === id) return g;
-    if (g.childGroups) {
-      const found = getGroupById(g.childGroups, id);
-      if (found) return found;
-    }
-  }
-};
-
 /**
- * 계층 구조에 따라 그룹을 정렬하는 함수
+ * 전체 그룹을 한 번에 불러와 계층 구조로 조립하는 함수
  */
 export const getOrderedGroups = async (churchId: string) => {
-  const groupsApi = new GroupsApi(false);
+  const response = await new GroupsApi(false).getAllGroups({ churchId });
 
-  // 최상위 그룹 배열
-  let groups: Group[] = [];
-  // 탐색할 부모 그룹 ID 스택 (최초에는 최상위 그룹)
-  const parentGroupIds: (string | undefined)[] = [undefined];
+  const groups: Group[] = response.data.data.map((group: Group) => ({
+    ...group,
+    childGroups: [],
+  }));
+  const groupsById = new Map(groups.map((group) => [group.id, group]));
 
-  // BFS/DFS 형태로 모든 그룹을 불러와서 트리 구조로 삽입
-  while (parentGroupIds.length > 0) {
-    const parentGroupId = parentGroupIds.pop();
-
-    const newGroups: Group[] = [];
-    const seen = new Set<Group['id']>();
-    const take = 30;
-
-    for (let page = 1; ; page++) {
-      const response = await groupsApi.getGroups({
-        churchId,
-        parentGroupId,
-        take,
-        page,
-      });
-      const pageGroups: Group[] = response.data.data;
-      const uniqueGroups = pageGroups.filter((group) => {
-        if (seen.has(group.id)) return false;
-        seen.add(group.id);
-        return true;
-      });
-      newGroups.push(...uniqueGroups);
-
-      if (pageGroups.length < take || uniqueGroups.length === 0) break;
-    }
-
-    for (const newGroup of newGroups) {
-      newGroup.childGroups = [];
-      // 부모 그룹이 있으면 해당 부모의 childGroups 배열에 삽입
-      if (newGroup.parentGroupId) {
-        const parent = getGroupById(groups, newGroup.parentGroupId);
-        if (parent) {
-          parent.childGroups = parent.childGroups || [];
-          parent.childGroups.push(newGroup);
-        }
-      }
-      // 부모 그룹이 없으면 최상위 그룹
-      else {
-        groups.push(newGroup);
-      }
-
-      // 하위 그룹이 있으면 다시 스택에 추가
-      if (newGroup.childGroupIds?.length > 0) {
-        parentGroupIds.push(newGroup.id as string);
-      }
+  // 서버가 order 순으로 내려주므로, 차례대로 담으면 각 단계의 순서가 유지된다
+  for (const group of groups) {
+    if (group.parentGroupId) {
+      groupsById.get(group.parentGroupId)?.childGroups?.push(group);
     }
   }
 
-  // 재귀적으로 childGroups를 order 기준으로 정렬
-  const sortRecursively = (list: Group[]) => {
-    list.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-    for (const item of list) {
-      if (item.childGroups && item.childGroups.length > 0) {
-        sortRecursively(item.childGroups);
-      }
-    }
-  };
-
-  // 최상위 그룹도 정렬
-  sortRecursively(groups);
-
-  return groups;
+  return groups.filter((group) => !group.parentGroupId);
 };
+
 /**
  * 그룹 ID 로 해당 그룹을 찾기
  * @param groupId
