@@ -1,9 +1,17 @@
 'use client';
 
+import Image from 'next/image';
 import styled from 'styled-components';
 import { useScopedI18n } from '../../../../../locales/client';
 import { Button } from '@mokjang/components';
-import { GREEN, LOCALE, MEDIA_MAX_WIDTH } from '@mokjang/constants';
+import {
+  BLACK,
+  GRAY,
+  LOCALE,
+  MEDIA_MAX_WIDTH,
+  WHITE,
+} from '@mokjang/constants';
+import Inner from '@/components/atoms/layout/inner/inner';
 
 import BackgroundImage from '../../../../../public/png/hero-background.png';
 import { useSelector } from 'react-redux';
@@ -14,87 +22,127 @@ import {
 } from '@/hooks/translate/translate';
 import { usePathname } from 'next/navigation';
 
-const HeroContainer = styled.div`
+const HeroContainer = styled.section`
   position: relative;
   display: flex;
-  width: 100%;
   min-height: 600px;
   overflow: hidden;
   align-items: center;
+  background-color: ${BLACK};
+
+  @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
+    min-height: 540px;
+  }
 
   @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    padding: 0 20px;
-    width: auto;
+    min-height: 560px;
   }
 `;
 
-const Background = styled.div<{ $url: string }>`
-  position: absolute;
-  inset: 0;
-  background-image: ${({ $url }) => `url(${$url})`};
-  background-size: cover;
-  background-position: center;
-  filter: blur(1px) brightness(0.99) saturate(0.9);
-  transform: scale(1.05);
-  z-index: 0;
+const Background = styled(Image)`
+  object-fit: cover;
+  object-position: 60% 50%;
 `;
 
+/* 글자가 놓이는 쪽만 어둡게 한다. 색상 뒤 두 자리는 투명도(16진수) */
 const Overlay = styled.div`
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.3);
-  z-index: 1;
-`;
+  background: linear-gradient(
+    90deg,
+    ${BLACK}c7 0%,
+    ${BLACK}99 48%,
+    ${BLACK}2e 100%
+  );
 
-const Content = styled.div`
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: clamp(24px, 8vw, 100px) clamp(16px, 12vw, 200px);
-  min-width: 0;
-  box-sizing: border-box;
-  gap: 50px;
+  @media (max-width: ${MEDIA_MAX_WIDTH.TABLET}) {
+    background: linear-gradient(
+      90deg,
+      ${BLACK}cc 0%,
+      ${BLACK}a8 62%,
+      ${BLACK}4d 100%
+    );
+  }
 
   @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    padding: 40px 0;
-    width: 100%;
+    background: linear-gradient(
+      180deg,
+      ${BLACK}80 0%,
+      ${BLACK}b3 45%,
+      ${BLACK}c7 100%
+    );
   }
 `;
 
-const TitleContainer = styled.div`
+const Content = styled(Inner)`
+  position: relative;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  padding-block: 64px;
+  gap: 24px;
+
+  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
+    padding-block: 56px;
+    gap: 20px;
+  }
 `;
 
-const DescriptionContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+const Title = styled.h1`
+  margin: 0;
+  max-width: 760px;
+  color: ${WHITE};
+  font-size: clamp(50px, 4.8vw, 64px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+
+  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
+    font-size: 42px;
+  }
+`;
+
+const Description = styled.p`
+  margin: 0;
+  max-width: 26.5em;
+  color: ${GRAY.SUPER_LIGHT};
+  font-size: clamp(18px, 1.6vw, 21px);
+  line-height: 1.65;
 `;
 
 const ButtonContainer = styled.div`
   display: flex;
-  flex-direction: row;
-  gap: 20px;
   flex-wrap: wrap;
-  width: min(100%, 440px);
-
-  > * {
-    flex: 1 1 180px;
-    min-width: 0;
-  }
+  gap: 14px;
+  margin-top: 14px;
 
   @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
     flex-direction: column;
     width: 100%;
+    gap: 12px;
 
-    > * {
-      flex: none;
+    > button {
+      width: 100%;
+      height: 56px;
     }
   }
 `;
+
+const primaryButton = {
+  width: 'auto',
+  height: 60,
+  columnPadding: 40,
+  borderRadius: 10,
+  fontSize: 18,
+  fontWeight: 600,
+} as const;
+
+const outlineButton = {
+  ...primaryButton,
+  columnPadding: 30,
+  backgroundColor: `${BLACK}40`,
+  borderColor: `${WHITE}bf`,
+};
 
 export type HeroViewProps = {
   onClickOpenChurch: () => void;
@@ -119,66 +167,45 @@ const HeroView = ({
 
   return (
     <HeroContainer>
-      <Background $url={BackgroundImage.src} aria-hidden />
+      <Background src={BackgroundImage} alt="" fill priority sizes="100vw" />
       <Overlay aria-hidden />
       <Content>
-        <TitleContainer>{getTranslatedHeroTitle(locale)}</TitleContainer>
-        <DescriptionContainer>
-          {getTranslatedHeroDescription(locale)}
-        </DescriptionContainer>
+        <Title>{getTranslatedHeroTitle(locale)}</Title>
+        <Description>{getTranslatedHeroDescription(locale)}</Description>
         {user?.id ? (
           user.churchUser.length > 0 ? (
             <ButtonContainer>
               <Button
-                borderRadius={10}
+                {...primaryButton}
                 text={t_button('openChurch')}
-                height={60}
-                fontSize={18}
-                fontWeight={600}
                 onClick={onClickOpenChurch}
               />
             </ButtonContainer>
           ) : (
             <ButtonContainer>
               <Button
-                borderRadius={10}
+                {...primaryButton}
                 text={t_button('createChurch')}
-                columnPadding={20}
-                height={60}
-                fontSize={18}
-                fontWeight={600}
                 onClick={onClickCreateChurch}
               />
               <Button
-                borderRadius={10}
+                {...outlineButton}
                 text={t_button('join')}
-                columnPadding={20}
-                height={60}
-                fontSize={18}
-                fontWeight={600}
                 onClick={onClickJoin}
-                backgroundColor={GREEN.DEFAULT}
               />
             </ButtonContainer>
           )
         ) : (
           <ButtonContainer>
             <Button
-              borderRadius={10}
+              {...primaryButton}
               text={t_button('startForFree')}
-              height={60}
-              fontSize={18}
-              fontWeight={600}
               onClick={onClickStart}
             />
             <Button
-              borderRadius={10}
+              {...outlineButton}
               text={t_button('donate')}
-              height={60}
-              fontSize={18}
-              fontWeight={600}
               onClick={onClickDonate}
-              backgroundColor={GREEN.DEFAULT}
             />
           </ButtonContainer>
         )}

@@ -8,7 +8,9 @@ import { FAQ } from '@/constants/constant';
 const Faq = () => {
   const router = usePageRouter();
 
-  const [openedQuestion, setOpenedQuestion] = useState<FAQ | undefined>();
+  const [openedQuestion, setOpenedQuestion] = useState<FAQ | undefined>(
+    FAQ.SUITABLE_CHURCH
+  );
 
   const onClickQuestion = (id: FAQ) => {
     if (id === openedQuestion) {
@@ -28,19 +30,10 @@ const Faq = () => {
     );
   };
 
-  const onClickDonate = () => {
-    window.open(
-      'https://horn-skipjack-ebf.notion.site/2769d70a6ddf80c3a134c80922fa49a3',
-      '_blank',
-      'noopener,noreferrer'
-    );
-  };
-
   const props = {
     openedQuestion,
     onClickQuestion,
     onClickContact,
-    onClickDonate,
   } as FaqViewProps;
 
   return (
