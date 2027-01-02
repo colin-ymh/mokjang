@@ -1,115 +1,104 @@
 import styled from 'styled-components';
-import { Button, MainText } from '@mokjang/components';
-import { GRAY, GREEN } from '@mokjang/constants';
+import { Button } from '@mokjang/components';
+import { BLACK, GRAY, MEDIA_MAX_WIDTH, WHITE } from '@mokjang/constants';
 
 import { useScopedI18n } from '../../../../../locales/client';
+import Inner from '@/components/atoms/layout/inner/inner';
 import FaqItem from '@/components/atoms/main/faq/faq-item';
-import { FAQ } from '@/constants/constant';
+import { SectionTitle } from '@/components/atoms/main/section-title';
+import { FAQ, MAIN_CONTENT_ID } from '@/constants/constant';
 
-const FAQContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  padding: clamp(40px, 8vw, 100px) clamp(12px, 5vw, 48px);
-  justify-content: flex-start;
-  align-items: center;
+const FAQContainer = styled.section`
+  background-color: ${GRAY.SUPER_LIGHT};
 `;
 
-const HeaderContainer = styled.div`
+const Content = styled(Inner)`
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
+  max-width: 900px;
+  padding-block: clamp(76px, 7vw, 96px);
+  gap: 40px;
   text-align: center;
+
+  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
+    padding-block: 60px;
+    gap: 28px;
+  }
 `;
 
 const FAQList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 30px;
-  width: min(100%, 1000px);
-  padding-block: clamp(24px, 6vw, 80px) 32px;
+  gap: 14px;
+  text-align: left;
+
+  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
+    gap: 12px;
+  }
 `;
 
 const ExtraContainer = styled.div`
   display: flex;
-  flex-direction: column;
-  gap: 20px;
-  align-items: center;
-  justify-content: space-between;
-  text-align: center;
-`;
-
-const ButtonContainer = styled.div`
-  display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 12px 20px;
+  color: ${GRAY.EXTRA_DARK};
+  font-size: 17px;
+  line-height: 1.6;
+
+  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
+    flex-direction: column;
+    gap: 14px;
+    font-size: 16px;
+  }
 `;
 
 export type FaqViewProps = {
   openedQuestion: FAQ | undefined;
   onClickQuestion: (id: FAQ) => void;
   onClickContact: () => void;
-  onClickDonate: () => void;
 };
 
 const FaqView = ({
   openedQuestion,
   onClickQuestion,
   onClickContact,
-  onClickDonate,
 }: FaqViewProps) => {
   const t_main = useScopedI18n('main.faq');
   const t_button = useScopedI18n('button');
 
   return (
-    <FAQContainer>
-      <HeaderContainer>
-        <MainText fontSize={36} fontWeight={700} whiteSpace={'normal'}>
-          {t_main('title')}
-        </MainText>
-        <MainText fontSize={20} color={GRAY.DARK} whiteSpace={'normal'}>
-          {t_main('description')}
-        </MainText>
-      </HeaderContainer>
-      <FAQList>
-        {Object.values(FAQ).map((item) => (
-          <FaqItem
-            key={item}
-            id={item}
-            isOpened={openedQuestion === item}
-            onClick={onClickQuestion}
-          />
-        ))}
-      </FAQList>
-      <ExtraContainer>
-        <MainText fontSize={16} color={GRAY.DARK} whiteSpace="normal">
+    <FAQContainer id={MAIN_CONTENT_ID.FAQ}>
+      <Content>
+        <SectionTitle>{t_main('title')}</SectionTitle>
+        <FAQList>
+          {Object.values(FAQ).map((item) => (
+            <FaqItem
+              key={item}
+              id={item}
+              isOpened={openedQuestion === item}
+              onClick={onClickQuestion}
+            />
+          ))}
+        </FAQList>
+        <ExtraContainer>
           {t_main('extra')}
-        </MainText>
-        <ButtonContainer>
           <Button
             text={t_button('contact')}
             borderRadius={10}
-            height={50}
-            width={120}
+            height={48}
+            width="auto"
+            columnPadding={24}
             fontSize={16}
-            fontWeight={500}
+            fontWeight={600}
             onClick={onClickContact}
+            color={BLACK}
+            backgroundColor={WHITE}
+            borderColor={GRAY.SEMI_LIGHT}
           />
-          <Button
-            text={t_button('donate')}
-            borderRadius={10}
-            height={50}
-            width={170}
-            fontSize={16}
-            fontWeight={500}
-            onClick={onClickDonate}
-            backgroundColor={GREEN.DEFAULT}
-          />
-        </ButtonContainer>
-      </ExtraContainer>
+        </ExtraContainer>
+      </Content>
     </FAQContainer>
   );
 };

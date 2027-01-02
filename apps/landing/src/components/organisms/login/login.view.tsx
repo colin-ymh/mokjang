@@ -2,8 +2,13 @@ import styled from 'styled-components';
 
 import { AUTH } from '@/api/auth/auth.api';
 
-import { MainText } from '@mokjang/components';
-import { BLACK, GRAY, LOCALE, WHITE } from '@mokjang/constants';
+import {
+  BLACK,
+  GRAY,
+  LOCALE,
+  MEDIA_MAX_WIDTH,
+  WHITE,
+} from '@mokjang/constants';
 import { useScopedI18n } from '../../../../locales/client';
 import {
   getGoogleLoginText,
@@ -25,34 +30,88 @@ import Kakao from '../../../../public/png/kakao-logo.png';
 import Naver from '../../../../public/png/naver-logo.png';
 import Google from '../../../../public/png/google-logo.png';
 
-const ListContainer = styled.div`
+const LoginContainer = styled.div`
   display: flex;
-  flex-direction: column;
+  flex: 1;
+  min-height: 600px;
   justify-content: center;
   align-items: center;
-  padding: clamp(40px, 12vh, 120px) clamp(12px, 5vw, 24px);
-  gap: 50px;
+  padding: 64px 24px;
+  box-sizing: border-box;
+  background-color: ${GRAY.SUPER_LIGHT};
+  word-break: keep-all;
+
+  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
+    padding: 56px 20px;
+    background-color: ${WHITE};
+  }
+`;
+
+const LoginCard = styled.div`
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  box-sizing: border-box;
+  padding: 44px 40px 40px;
+  gap: 32px;
+  border-radius: 20px;
+  box-shadow: 0 1px 10px rgba(0, 0, 0, 0.12);
   background-color: ${WHITE};
+  text-align: center;
+
+  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
+    padding: 0;
+    box-shadow: none;
+  }
+`;
+
+const HeaderContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+`;
+
+const LoginTitle = styled.h1`
+  margin: 0;
+  color: ${BLACK};
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+
+  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
+    font-size: 26px;
+  }
+`;
+
+const Description = styled.p<{ $fontSize: number }>`
+  margin: 0;
+  color: ${GRAY.DARK};
+  font-size: ${({ $fontSize }) => $fontSize}px;
+  line-height: 1.6;
+  text-wrap: balance;
 `;
 
 const OAuthList = styled.div`
-  width: min(100%, 440px);
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 12px;
 `;
 
-const OAuthItem = styled.div<{
+const OAuthItem = styled.button<{
   $borderColor?: string;
   $backgroundColor?: string;
   $borderRadius?: number;
   $borderOpacity?: number;
 }>`
   cursor: pointer;
+  position: relative;
   display: flex;
-  height: 50px;
-  min-width: 0;
+  width: 100%;
+  height: 56px;
   padding: 0 20px;
+  font-family: inherit;
 
   justify-content: center;
   align-items: center;
@@ -65,17 +124,16 @@ const OAuthItem = styled.div<{
           16
         )}, ${parseInt($borderColor.slice(5, 7), 16)}, ${$borderOpacity ?? 1})`
       : 'none'};
-`;
 
-const TitleContainer = styled.div`
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: center;
+  > img {
+    position: absolute;
+    left: 20px;
+  }
 `;
 
 const Title = styled.span<{ $fontSize: number; color?: string }>`
   font-size: ${({ $fontSize }) => $fontSize}px;
+  font-weight: 600;
   color: ${({ color }) => color || 'black'};
 `;
 
@@ -90,56 +148,53 @@ const LoginListView = ({ onClickItem }: LoginListViewProps) => {
   const t_login = useScopedI18n('login');
 
   return (
-    <ListContainer>
-      <MainText fontSize={24} fontWeight={700}>
-        {t_login('title')}
-      </MainText>
-      <OAuthList>
-        {/* 카카오 */}
-        <OAuthItem
-          onClick={() => onClickItem(AUTH.KAKAO)}
-          $backgroundColor={KAKAO_BACKGROUND_COLOR}
-          $borderColor={KAKAO_BORDER_COLOR}
-          $borderOpacity={KAKAO_BORDER_OPACITY}
-          $borderRadius={KAKAO_BORDER_RADIUS}
-        >
-          <Image src={Kakao} alt={'kakao'} width={18} height={18} />
-          <TitleContainer>
+    <LoginContainer>
+      <LoginCard>
+        <HeaderContainer>
+          <LoginTitle>{t_login('title')}</LoginTitle>
+          <Description $fontSize={16}>{t_login('description')}</Description>
+        </HeaderContainer>
+        <OAuthList>
+          {/* 카카오 */}
+          <OAuthItem
+            type="button"
+            onClick={() => onClickItem(AUTH.KAKAO)}
+            $backgroundColor={KAKAO_BACKGROUND_COLOR}
+            $borderColor={KAKAO_BORDER_COLOR}
+            $borderOpacity={KAKAO_BORDER_OPACITY}
+            $borderRadius={KAKAO_BORDER_RADIUS}
+          >
+            <Image src={Kakao} alt={'kakao'} width={18} height={18} />
             <Title $fontSize={18}>{getKakaoLoginText(locale)}</Title>
-          </TitleContainer>
-        </OAuthItem>
-        {/* 네이버 */}
-        <OAuthItem
-          onClick={() => onClickItem(AUTH.NAVER)}
-          $backgroundColor={NAVER_BACKGROUND_COLOR}
-        >
-          <Image src={Naver} alt={'naver'} width={18} height={18} />
-          <TitleContainer>
+          </OAuthItem>
+          {/* 네이버 */}
+          <OAuthItem
+            type="button"
+            onClick={() => onClickItem(AUTH.NAVER)}
+            $backgroundColor={NAVER_BACKGROUND_COLOR}
+          >
+            <Image src={Naver} alt={'naver'} width={18} height={18} />
             <Title $fontSize={18} color={WHITE}>
               {getNaverLoginText(locale)}
             </Title>
-          </TitleContainer>
-        </OAuthItem>
-        {/* 구글 */}
-        <OAuthItem
-          onClick={() => onClickItem(AUTH.GOOGLE)}
-          $backgroundColor={GOOGLE_BACKGROUND_COLOR}
-          $borderColor={GOOGLE_BORDER_COLOR}
-          $borderOpacity={GOOGLE_BORDER_OPACITY}
-        >
-          <Image src={Google} alt={'google'} width={18} height={18} />
-          <TitleContainer>
+          </OAuthItem>
+          {/* 구글 */}
+          <OAuthItem
+            type="button"
+            onClick={() => onClickItem(AUTH.GOOGLE)}
+            $backgroundColor={GOOGLE_BACKGROUND_COLOR}
+            $borderColor={GOOGLE_BORDER_COLOR}
+            $borderOpacity={GOOGLE_BORDER_OPACITY}
+          >
+            <Image src={Google} alt={'google'} width={18} height={18} />
             <Title $fontSize={18} color={BLACK}>
               {getGoogleLoginText(locale)}
             </Title>
-          </TitleContainer>
-        </OAuthItem>
-      </OAuthList>
-      <div></div>
-      <MainText fontSize={16} fontWeight={400} color={GRAY.DARK}>
-        {t_login('description')}
-      </MainText>
-    </ListContainer>
+          </OAuthItem>
+        </OAuthList>
+        <Description $fontSize={15}>{t_login('signup')}</Description>
+      </LoginCard>
+    </LoginContainer>
   );
 };
 

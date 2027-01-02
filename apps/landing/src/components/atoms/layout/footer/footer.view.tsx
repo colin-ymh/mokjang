@@ -1,230 +1,162 @@
+import { Fragment } from 'react';
 import styled from 'styled-components';
-import { BLACK, CURSOR, MEDIA_MAX_WIDTH, WHITE } from '@mokjang/constants';
-import { MainText } from '@mokjang/components';
+import { BLACK, GRAY, MEDIA_MAX_WIDTH, WHITE } from '@mokjang/constants';
 import { useScopedI18n } from '../../../../../locales/client';
+import Inner from '@/components/atoms/layout/inner/inner';
 
 const FooterContainer = styled.footer`
-  display: flex;
-
-  background-color: ${BLACK};
   flex-shrink: 0;
-  padding: clamp(24px, 5vw, 50px) clamp(12px, 7vw, 100px);
+  background-color: ${BLACK};
+  color: ${WHITE};
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+`;
 
-  ${MainText} {
-    white-space: normal;
-    overflow-wrap: anywhere;
-    line-height: 1.5;
+const Content = styled(Inner)`
+  display: flex;
+  flex-direction: column;
+  padding-block: clamp(44px, 5vw, 56px) 28px;
+  gap: 28px;
+
+  @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
+    padding-block: 36px 28px;
   }
 `;
 
-const Wrapper = styled.div`
+const CompanyContainer = styled.div`
   display: flex;
-  flex-grow: 1;
-  min-width: 0;
-  flex-direction: column;
-
-  align-items: center;
-  justify-content: center;
-`;
-
-const ContentContainer = styled.div`
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  width: 100%;
   justify-content: space-between;
-  gap: 20px;
+  gap: 28px 32px;
+
+  > * {
+    flex: 0 1 560px;
+    min-width: 0;
+  }
 
   @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
     flex-direction: column;
-    gap: 20px;
+
+    > * {
+      flex: none;
+    }
   }
 `;
 
-const ColumnContainer = styled.div<{ flex: number }>`
-  flex: ${({ flex }) => flex};
-  display: flex;
-  flex-direction: column;
-  gap: 30px;
+const Title = styled.strong`
+  display: block;
+  margin-bottom: 8px;
+  color: ${WHITE};
+  font-size: 22px;
+  font-weight: 600;
 `;
 
-const TitleContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+const Description = styled.div`
+  color: ${GRAY.LIGHT};
 `;
 
-const RowContainer = styled.div`
+const InfoList = styled.dl`
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 8px 12px;
+  margin: 0;
+
+  dt {
+    color: ${GRAY.DEFAULT};
+  }
+
+  dd {
+    margin: 0;
+  }
+`;
+
+const BottomContainer = styled.div`
   display: flex;
-  flex-direction: row;
   flex-wrap: wrap;
-  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 28px;
+  padding-top: 14px;
+  border-top: 1px solid ${GRAY.EXTRA_DARK};
+  color: ${GRAY.DEFAULT};
 `;
 
-const RowLine = styled.div`
+const LinkList = styled.div`
   display: flex;
-  width: 100%;
-  height: 1px;
-  background-color: ${WHITE};
-  margin: 50px 0 30px 0;
-
-  transform: scaleY(0.3); // 세로 두께 축소
-  transform-origin: center;
+  flex-wrap: wrap;
+  gap: 0 28px;
 
   @media (max-width: ${MEDIA_MAX_WIDTH.MOBILE}) {
-    margin: 20px 0;
+    column-gap: 14px;
   }
 `;
 
-const ColumnList = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+const LinkButton = styled.button`
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: ${WHITE};
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
 `;
 
-const RowList = styled.div`
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 30px;
-`;
+const INFOS = [
+  'company',
+  'representative',
+  'identifyNumber',
+  'address',
+] as const;
 
 export type FooterViewProps = {
   onClickCollectionLink: () => void;
   onClickTermLink: () => void;
+  onClickDonate: () => void;
 };
 
 const FooterView = ({
   onClickCollectionLink,
   onClickTermLink,
+  onClickDonate,
 }: FooterViewProps) => {
   const t_footer = useScopedI18n('footer');
+  const t_button = useScopedI18n('button');
 
   return (
-    <>
-      <FooterContainer>
-        <Wrapper>
-          <ContentContainer>
-            <ColumnContainer flex={2}>
-              <TitleContainer>
-                <MainText color={WHITE} fontSize={22} fontWeight={600}>
-                  {t_footer('title')}
-                </MainText>
-                <MainText color={WHITE} fontSize={14} fontWeight={300}>
-                  {t_footer('description')}
-                </MainText>
-              </TitleContainer>
-              <ColumnList>
-                <RowContainer>
-                  <MainText color={WHITE} fontSize={14} fontWeight={600}>
-                    {t_footer('company.title')}
-                  </MainText>
-                  <MainText color={WHITE} fontSize={14} fontWeight={300}>
-                    {t_footer('company.description')}
-                  </MainText>
-                </RowContainer>
-                <RowContainer>
-                  <MainText color={WHITE} fontSize={14} fontWeight={600}>
-                    {t_footer('representative.title')}
-                  </MainText>
-                  <MainText color={WHITE} fontSize={14} fontWeight={300}>
-                    {t_footer('representative.description')}
-                  </MainText>
-                </RowContainer>
-                <RowContainer>
-                  <MainText color={WHITE} fontSize={14} fontWeight={600}>
-                    {t_footer('identifyNumber.title')}
-                  </MainText>
-                  <MainText color={WHITE} fontSize={14} fontWeight={300}>
-                    {t_footer('identifyNumber.description')}
-                  </MainText>
-                </RowContainer>
-                <RowContainer>
-                  <MainText color={WHITE} fontSize={14} fontWeight={600}>
-                    {t_footer('address.title')}
-                  </MainText>
-                  <MainText
-                    color={WHITE}
-                    fontSize={14}
-                    fontWeight={300}
-                    whiteSpace={'normal'}
-                  >
-                    {t_footer('address.description')}
-                  </MainText>
-                </RowContainer>
-              </ColumnList>
-            </ColumnContainer>
-            {/*<ColumnContainer flex={1}>*/}
-            {/*<MainText color={WHITE} fontSize={18} fontWeight={600}>*/}
-            {/*  {'서비스'}*/}
-            {/*</MainText>*/}
-            {/*<ColumnList>*/}
-            {/*  <MainText color={WHITE} fontSize={14} fontWeight={300}>*/}
-            {/*    {'교인관리'}*/}
-            {/*  </MainText>*/}
-            {/*  <MainText color={WHITE} fontSize={14} fontWeight={300}>*/}
-            {/*    {'일정관리'}*/}
-            {/*  </MainText>*/}
-            {/*  <MainText color={WHITE} fontSize={14} fontWeight={300}>*/}
-            {/*    {'출석관리'}*/}
-            {/*  </MainText>*/}
-            {/*  <MainText color={WHITE} fontSize={14} fontWeight={300}>*/}
-            {/*    {'요금제'}*/}
-            {/*  </MainText>*/}
-            {/*</ColumnList>*/}
-            {/*</ColumnContainer>*/}
-            {/*<ColumnContainer flex={1}>*/}
-            {/*<MainText color={WHITE} fontSize={18} fontWeight={600}>*/}
-            {/*  {'고객지원'}*/}
-            {/*</MainText>*/}
-            {/*<ColumnList>*/}
-            {/*  <MainText color={WHITE} fontSize={14} fontWeight={300}>*/}
-            {/*    {'문의하기'}*/}
-            {/*  </MainText>*/}
-            {/*  <MainText color={WHITE} fontSize={14} fontWeight={300}>*/}
-            {/*    {'자주묻는질문'}*/}
-            {/*  </MainText>*/}
-            {/*  <MainText color={WHITE} fontSize={14} fontWeight={300}>*/}
-            {/*    {'이메일 지원'}*/}
-            {/*  </MainText>*/}
-            {/*  <MainText color={WHITE} fontSize={14} fontWeight={300}>*/}
-            {/*    {'전화 지원'}*/}
-            {/*  </MainText>*/}
-            {/*</ColumnList>*/}
-            {/*</ColumnContainer>*/}
-          </ContentContainer>
-          <RowLine />
-          <ContentContainer>
-            <RowList>
-              <MainText
-                color={WHITE}
-                fontSize={14}
-                fontWeight={300}
-                onClick={onClickCollectionLink}
-                cursor={CURSOR.POINTER}
-              >
-                {t_footer('privacyPolicy')}
-              </MainText>
-              <MainText
-                color={WHITE}
-                fontSize={14}
-                fontWeight={300}
-                onClick={onClickTermLink}
-                cursor={CURSOR.POINTER}
-              >
-                {t_footer('termsOfService')}
-              </MainText>
-              {/*<MainText color={WHITE} fontSize={14} fontWeight={300}>*/}
-              {/*  {t_footer('legalNotice')}*/}
-              {/*</MainText>*/}
-            </RowList>
-            <MainText color={WHITE} fontSize={14} fontWeight={300}>
-              {t_footer('right')}
-            </MainText>
-          </ContentContainer>
-        </Wrapper>
-      </FooterContainer>
-    </>
+    <FooterContainer>
+      <Content>
+        <CompanyContainer>
+          <Description>
+            <Title>{t_footer('title')}</Title>
+            {t_footer('description')}
+          </Description>
+          <InfoList>
+            {INFOS.map((info) => (
+              <Fragment key={info}>
+                <dt>{t_footer(`${info}.title`)}</dt>
+                <dd>{t_footer(`${info}.description`)}</dd>
+              </Fragment>
+            ))}
+          </InfoList>
+        </CompanyContainer>
+        <BottomContainer>
+          <LinkList>
+            <LinkButton type="button" onClick={onClickCollectionLink}>
+              {t_footer('privacyPolicy')}
+            </LinkButton>
+            <LinkButton type="button" onClick={onClickTermLink}>
+              {t_footer('termsOfService')}
+            </LinkButton>
+            <LinkButton type="button" onClick={onClickDonate}>
+              {t_button('donate')}
+            </LinkButton>
+          </LinkList>
+          {t_footer('right')}
+        </BottomContainer>
+      </Content>
+    </FooterContainer>
   );
 };
 

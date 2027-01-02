@@ -1,5 +1,5 @@
 import HeaderView, { HeaderViewProps } from './header.view';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePageRouter } from '@mokjang/utils';
 import { usePathname } from 'next/navigation';
 import {
@@ -15,12 +15,29 @@ import { MAIN_CONTENT_ID } from '@/constants/constant';
 
 type HeaderProps = {};
 
-const MAIN_Y_OFFSET = {
-  [MAIN_CONTENT_ID.HOME]: 0,
-  [MAIN_CONTENT_ID.FUNCTION]: 600,
-  [MAIN_CONTENT_ID.FAQ]: 600 + 600,
-  // [MAIN_CONTENT_ID.PRICE]: 600 + 950,
-  // [MAIN_CONTENT_ID.FAQ]: 600 + 950 + 900,
+const HEADER_HEIGHT = 65;
+
+const SCROLL_END_DELAY = 100;
+
+const getSectionTop = (id: MAIN_CONTENT_ID) =>
+  document.getElementById(id)?.getBoundingClientRect().top;
+
+/** 섹션이 헤더 바로 아래에 오는 스크롤 위치 */
+const getSectionY = (id: MAIN_CONTENT_ID) => {
+  const top = getSectionTop(id);
+  return top === undefined ? 0 : top + window.scrollY - HEADER_HEIGHT;
+};
+
+/** 화면 위쪽 40% 지점에 걸친 섹션. 섹션이 없는 페이지에서는 undefined */
+const getCurrentContent = () => {
+  const functionTop = getSectionTop(MAIN_CONTENT_ID.FUNCTION);
+  const faqTop = getSectionTop(MAIN_CONTENT_ID.FAQ);
+  if (functionTop === undefined || faqTop === undefined) return undefined;
+
+  const baseline = window.innerHeight * 0.4;
+  if (faqTop <= baseline) return MAIN_CONTENT_ID.FAQ;
+  if (functionTop <= baseline) return MAIN_CONTENT_ID.FUNCTION;
+  return MAIN_CONTENT_ID.HOME;
 };
 
 const Header = ({}: HeaderProps) => {
@@ -37,8 +54,7 @@ const Header = ({}: HeaderProps) => {
     MAIN_CONTENT_ID | undefined
   >(undefined);
 
-  const [isAutoScrolling, setIsAutoScrolling] = useState(false);
-  const [targetY, setTargetY] = useState<number | null>(null);
+  const isAutoScrollingRef = useRef(false);
 
   const [isProfileOpened, setIsProfileOpened] = useState<boolean>(false);
 
@@ -59,11 +75,10 @@ const Header = ({}: HeaderProps) => {
       router.push('/');
 
       setTimeout(() => {
-        const yOffset = MAIN_Y_OFFSET[id];
+        const yOffset = getSectionY(id);
         // 미리 포커스를 고정 (중간 섹션을 지나가도 포커스가 흔들리지 않도록)
         setFocusedContent(id);
-        setIsAutoScrolling(true);
-        setTargetY(yOffset);
+        isAutoScrollingRef.current = true;
 
         window.scrollTo({
           top: yOffset,
@@ -71,11 +86,10 @@ const Header = ({}: HeaderProps) => {
         });
       }, 300);
     } else {
-      const yOffset = MAIN_Y_OFFSET[id];
+      const yOffset = getSectionY(id);
       // 미리 포커스를 고정 (중간 섹션을 지나가도 포커스가 흔들리지 않도록)
       setFocusedContent(id);
-      setIsAutoScrolling(true);
-      setTargetY(yOffset);
+      isAutoScrollingRef.current = true;
 
       window.scrollTo({
         top: yOffset,
@@ -85,47 +99,40 @@ const Header = ({}: HeaderProps) => {
   };
 
   useEffect(() => {
-    const EPS = 3; // 스크롤 도달 허용 오차(px)
+    let scrollEndTimer: ReturnType<typeof setTimeout>;
+
+    const updateFocusedContent = () => {
+      isAutoScrollingRef.current = false;
+      setFocusedContent(getCurrentContent());
+    };
+
     const onScroll = () => {
-      const currentY = window.pageYOffset;
+      clearTimeout(scrollEndTimer);
 
-      // 프로그램적 스크롤 중에는 중간 섹션에 의한 포커스 변경을 막는다
-      if (isAutoScrolling) {
-        if (targetY !== null && Math.abs(currentY - targetY) <= EPS) {
-          // 목적지에 거의 도달하면 잠금 해제
-          setIsAutoScrolling(false);
-          setTargetY(null);
-        }
-        return; // 잠금 중에는 아래 포커스 판정 로직을 건너뜀
-      }
-
-      if (currentY >= MAIN_Y_OFFSET[MAIN_CONTENT_ID.FAQ]) {
-        setFocusedContent(MAIN_CONTENT_ID.FAQ);
-      }
-      // else if (currentY >= MAIN_Y_OFFSET[MAIN_CONTENT_ID.PRICE]) {
-      //   setFocusedContent(MAIN_CONTENT_ID.PRICE);
-      // }
-      else if (currentY >= MAIN_Y_OFFSET[MAIN_CONTENT_ID.FUNCTION]) {
-        setFocusedContent(MAIN_CONTENT_ID.FUNCTION);
+      // 메뉴 클릭으로 이동하는 중에는 중간 섹션에 의한 포커스 변경을 막고, 멈추면 다시 판정한다
+      if (isAutoScrollingRef.current) {
+        scrollEndTimer = setTimeout(updateFocusedContent, SCROLL_END_DELAY);
       } else {
-        setFocusedContent(undefined);
+        updateFocusedContent();
       }
     };
 
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [isAutoScrolling, targetY]);
-
-  useEffect(() => {
-    if (!isAutoScrolling) return;
-    const cancel = () => setIsAutoScrolling(false);
-    window.addEventListener('wheel', cancel, { passive: true });
-    window.addEventListener('touchstart', cancel, { passive: true });
-    return () => {
-      window.removeEventListener('wheel', cancel);
-      window.removeEventListener('touchstart', cancel);
+    // 이동 중에 사용자가 직접 스크롤하면 바로 현재 위치를 따른다
+    const cancelAutoScroll = () => {
+      isAutoScrollingRef.current = false;
     };
-  }, [isAutoScrolling]);
+
+    updateFocusedContent();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('wheel', cancelAutoScroll, { passive: true });
+    window.addEventListener('touchstart', cancelAutoScroll, { passive: true });
+    return () => {
+      clearTimeout(scrollEndTimer);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('wheel', cancelAutoScroll);
+      window.removeEventListener('touchstart', cancelAutoScroll);
+    };
+  }, []);
 
   const onClickLogin = () => {
     router.push('/login');
