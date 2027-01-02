@@ -66,7 +66,9 @@ type MinistryGroupInformationViewProps = {
   members: Member[];
   selectedMembers: Member[];
   setSelectedMembers: Dispatch<SetStateAction<Member[]>>;
-  loadMembers: () => void;
+  isLoading: boolean;
+  hasLoadError: boolean;
+  retryMembers: () => void;
   editName: string;
   isAddModalShown: boolean;
   isEditShown: boolean;
@@ -85,7 +87,7 @@ type MinistryGroupInformationViewProps = {
   onClickAddModalClose: () => void;
   onClickSaveNewMembers: (selectedMembers: Member[], startDate: Date) => void;
   fetchMinistries: () => void;
-  fetchMembers: () => void;
+  onMemberMinistryChanged: (memberId: string, ministryId: string) => void;
   onChangeStartDate: (date: Date | null) => void;
 };
 
@@ -97,7 +99,9 @@ const MinistryGroupInformationView = ({
   members,
   selectedMembers,
   setSelectedMembers,
-  loadMembers,
+  isLoading,
+  hasLoadError,
+  retryMembers,
   orderBy,
   orderDirection,
   ministries,
@@ -113,7 +117,7 @@ const MinistryGroupInformationView = ({
   onClickAddModalClose,
   onClickSaveNewMembers,
   fetchMinistries,
-  fetchMembers,
+  onMemberMinistryChanged,
   onChangeStartDate,
 }: MinistryGroupInformationViewProps) => {
   const pathname = usePathname();
@@ -158,19 +162,33 @@ const MinistryGroupInformationView = ({
           selectedMinistryGroup={selectedMinistryGroup}
           fetchMinistries={fetchMinistries}
         />
+        {isLoading && <p role="status">{t('groupMembers.loading')}</p>}
+        {hasLoadError && (
+          <div role="alert">
+            <p>{t('groupMembers.error')}</p>
+            <Button
+              text={t('fallback.retry')}
+              onClick={retryMembers}
+              width={'auto'}
+              height={30}
+            />
+          </div>
+        )}
+        {!isLoading && !hasLoadError && members.length === 0 && (
+          <p role="status">{t('groupMembers.empty')}</p>
+        )}
         {/* 교인 목록 */}
         {selectedMinistryGroup.id && (
           <TableContainer>
             <MinistryManagementMemberTable
               members={members}
               type={CHURCH_CONTENT_ID.MINISTRY}
-              loadMembers={loadMembers}
               orderBy={orderBy}
               orderDirection={orderDirection}
               onClickHeaderItem={onClickHeaderItem}
               leaderMemberId={selectedMinistryGroup.leaderMemberId}
               ministries={ministries}
-              fetchMembers={fetchMembers}
+              onMemberMinistryChanged={onMemberMinistryChanged}
               fetchMinistries={fetchMinistries}
               selectedMinistryGroup={selectedMinistryGroup}
             />

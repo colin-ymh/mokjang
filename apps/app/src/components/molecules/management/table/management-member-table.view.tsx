@@ -163,7 +163,7 @@ const ContentWrapper = styled.div`
 type MemberTableProps = {
   members: Member[];
   scrollRef: MutableRefObject<HTMLDivElement | null>;
-  onScroll: () => void;
+  onScroll?: () => void;
   orderBy: MEMBER | null;
   orderDirection: ORDER_DIRECTION | null;
   onClickHeaderItem: (headerId: MEMBER) => void;

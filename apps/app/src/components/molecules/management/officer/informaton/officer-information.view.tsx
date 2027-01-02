@@ -64,6 +64,9 @@ type OfficerInformationViewProps = {
   selectedMembers: Member[];
   setSelectedMembers: Dispatch<SetStateAction<Member[]>>;
   loadMembers: () => void;
+  isLoading: boolean;
+  hasLoadError: boolean;
+  retryMembers: () => void;
   editName: string;
   isAddModalShown: boolean;
   isEditShown: boolean;
@@ -91,6 +94,9 @@ const OfficerInformationView = ({
   selectedMembers,
   setSelectedMembers,
   loadMembers,
+  isLoading,
+  hasLoadError,
+  retryMembers,
   orderBy,
   orderDirection,
   startDate,
@@ -139,6 +145,21 @@ const OfficerInformationView = ({
             />
           </ButtonContainer>
         </OfficerInformationViewHeader>
+        {isLoading && <p role="status">{t('officerMembers.loading')}</p>}
+        {hasLoadError && (
+          <div role="alert">
+            <p>{t('officerMembers.error')}</p>
+            <Button
+              text={t('fallback.retry')}
+              onClick={retryMembers}
+              width={'auto'}
+              height={30}
+            />
+          </div>
+        )}
+        {!isLoading && !hasLoadError && members.length === 0 && (
+          <p role="status">{t('officerMembers.empty')}</p>
+        )}
         {/* 컨텐츠 */}
         {selectedOfficer.id && (
           <TableContainer>

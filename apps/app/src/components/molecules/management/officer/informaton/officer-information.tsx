@@ -15,7 +15,10 @@ import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../../../../redux/store';
 import { Member } from '@mokjang/models';
 import { MEMBER } from '@mokjang/constants';
-import { OfficerMembersApi } from '../../../../../api/management/officer/officer-members.api';
+import {
+  OFFICER_MEMBER_ORDER,
+  OfficerMembersApi,
+} from '../../../../../api/management/officer/officer-members.api';
 import { OfficersApi } from '../../../../../api/management/officer/officers.api';
 import OfficerInformationView from './officer-information.view';
 import { getDateStringFromDate } from '@mokjang/utils';
@@ -23,6 +26,13 @@ import { getDateStringFromDate } from '@mokjang/utils';
 type OfficerInformationProps = {
   selectedOfficer: Officer;
   onClickOfficer: (officer: Officer) => void;
+};
+
+const PAGE_SIZE = 30;
+
+const officerMemberOrder: Partial<Record<MEMBER, OFFICER_MEMBER_ORDER>> = {
+  [MEMBER.NAME]: OFFICER_MEMBER_ORDER.NAME,
+  [MEMBER.AGE]: OFFICER_MEMBER_ORDER.BIRTH,
 };
 
 const OfficerInformation = ({
@@ -56,8 +66,20 @@ const OfficerInformation = ({
     null
   );
 
-  // 데이터 로딩 상태
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [loadedPage, setLoadedPage] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
+  const [hasLoadError, setHasLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const officerId = selectedOfficer.id;
+
+  const reloadMembers = () => {
+    setPage(1);
+    setLoadedPage(0);
+    setHasMore(false);
+    setHasLoadError(false);
+    setMembers([]);
+    setLoadAttempt((attempt) => attempt + 1);
+  };
 
   // 그룹에 속한 교인 목록
   const [members, setMembers] = useState<Member[]>([]);
@@ -77,6 +99,7 @@ const OfficerInformation = ({
   };
 
   const onClickHeaderItem = (headerId: MEMBER) => {
+    reloadMembers();
     if (orderBy === headerId) {
       setOrderDirection(
         orderDirection === ORDER_DIRECTION.ASC
@@ -146,40 +169,61 @@ const OfficerInformation = ({
     setStartDate(new Date());
   };
 
-  const fetchMembers = async () => {
-    if (isLoading || !selectedOfficer.id) return; // 로딩 중에는 추가 요청 방지
-    setIsLoading(true);
+  useEffect(() => {
+    if (!churchId || !officerId) return;
 
-    try {
-      const response = await officerMembersApi.getOfficerMembers({
-        churchId,
-        page,
-        take: 30,
-        officerId: selectedOfficer.id as string,
-        orderDirection: orderDirection || undefined,
-      });
+    let active = true;
+    const api = new OfficerMembersApi(false);
+    const direction =
+      orderBy === MEMBER.AGE && orderDirection
+        ? orderDirection === ORDER_DIRECTION.ASC
+          ? ORDER_DIRECTION.DESC
+          : ORDER_DIRECTION.ASC
+        : orderDirection;
 
-      const newMembers: Member[] = response.data.data;
+    const fetchMembers = async () => {
+      try {
+        const response = await api.getOfficerMembers({
+          churchId,
+          officerId,
+          page,
+          take: PAGE_SIZE,
+          order: orderBy ? officerMemberOrder[orderBy] : undefined,
+          orderDirection: direction ?? undefined,
+        });
 
-      if (newMembers.length > 0) {
-        // 기존 데이터와 합치면서 중복 제거
-        const existingIds = new Set(members.map((member) => member.id));
-        const filteredNewMembers = newMembers.filter(
-          (member) => !existingIds.has(member.id)
-        );
-        setMembers([...members, ...filteredNewMembers]);
-        setPage((prev) => prev + 1); // 다음 페이지로 이동
+        if (!active) return;
+        const nextMembers: Member[] = response.data.data;
+        setMembers((current) => {
+          const membersById = new Map(
+            (page === 1 ? [] : current).map((member) => [member.id, member])
+          );
+          nextMembers.forEach((member) => membersById.set(member.id, member));
+          return Array.from(membersById.values());
+        });
+        setLoadedPage(page);
+        setHasMore(nextMembers.length === PAGE_SIZE);
+      } catch {
+        if (active) setHasLoadError(true);
       }
-    } catch (error) {
-      setThrownError(error instanceof Error ? error : new Error(String(error)));
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    };
+
+    void fetchMembers();
+    return () => {
+      active = false;
+    };
+  }, [churchId, officerId, page, orderBy, orderDirection, loadAttempt]);
 
   // 무한 스크롤로 데이터 추가 로드
   const loadMembers = () => {
-    setPage(page + 1);
+    if (!hasLoadError && hasMore && loadedPage === page) {
+      setPage(page + 1);
+    }
+  };
+
+  const retryMembers = () => {
+    setHasLoadError(false);
+    setLoadAttempt((attempt) => attempt + 1);
   };
 
   // 새로운 그룹원들 추가
@@ -199,9 +243,6 @@ const OfficerInformation = ({
       );
       dispatch(fetchOfficers());
 
-      // 목록 갱신 후 모달 닫기
-      await fetchMembers();
-
       dispatch(setToastText(t_popup('saveComplete')));
       dispatch(setToastBackgroundColor(BLACK));
       dispatch(setIsToastShown(true));
@@ -214,34 +255,11 @@ const OfficerInformation = ({
         setThrownError(new Error(String(error)));
       }
     } finally {
-      setPage(1);
-      setTimeout(() => {
-        // 목록 갱신 후 모달 닫기
-        fetchMembers();
-        setSelectedMembers([]);
-        setStartDate(new Date());
-        setIsAddModalShown(false);
-      });
+      // 목록 갱신 후 모달 닫기
+      reloadMembers();
+      onClickAddModalClose();
     }
   };
-
-  // 교인 불러오기
-  useEffect(() => {
-    fetchMembers();
-  }, [page]);
-
-  useEffect(() => {
-    setMembers([]);
-    setPage(1);
-  }, [orderBy, orderDirection]);
-
-  useEffect(() => {
-    setMembers([]);
-    setPage(1);
-    setTimeout(() => {
-      fetchMembers();
-    });
-  }, [selectedOfficer.id]);
 
   useEffect(() => {
     setEditName(selectedOfficer.name);
@@ -256,6 +274,9 @@ const OfficerInformation = ({
     selectedMembers,
     setSelectedMembers,
     loadMembers,
+    isLoading: loadedPage !== page && !hasLoadError,
+    hasLoadError,
+    retryMembers,
     orderBy,
     orderDirection,
     startDate,
@@ -269,7 +290,6 @@ const OfficerInformation = ({
     onClickAddModalOpen,
     onClickAddModalClose,
     onClickSaveNewMembers,
-    fetchMembers,
   };
 
   return (

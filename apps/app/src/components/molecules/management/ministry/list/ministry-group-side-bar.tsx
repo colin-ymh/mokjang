@@ -47,7 +47,9 @@ const MinistryGroupSideBar = ({
   const t_popup = useScopedI18n('popup');
   const dispatch = useDispatch<AppDispatch>();
   const ministryGroupsApi = new MinistryGroupsApi(false);
-  const { churchId } = useSelector((state: RootState) => state.church);
+  const { churchId, hasMinistryGroupsError } = useSelector(
+    (state: RootState) => state.church
+  );
 
   // 새로 추가할 그룹명
   const [newMinistryGroupName, setNewMinistryGroupName] =
@@ -129,6 +131,17 @@ const MinistryGroupSideBar = ({
           disabled={!getIsWellFormedTitle(newMinistryGroupName)}
         />
       </AddContainer>
+      {hasMinistryGroupsError && (
+        <div role="alert">
+          <p>{t('managementList.error')}</p>
+          <Button
+            text={t('fallback.retry')}
+            onClick={() => dispatch(fetchMinistryGroups())}
+            width={'auto'}
+            height={30}
+          />
+        </div>
+      )}
       {/* 그룹 목록 */}
       <MinistryGroupList
         selectedMinistryGroupId={selectedMinistryGroup.id}

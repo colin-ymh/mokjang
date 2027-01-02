@@ -11,13 +11,8 @@ enum GROUP_ORDER {
   NAME = 'name',
 }
 
-type GetMinistryGroupsParams = {
+type GetAllMinistryGroupsParams = {
   churchId: string;
-  take?: number;
-  page?: number;
-  order?: GROUP_ORDER;
-  orderDirection?: ORDER_DIRECTION;
-  parentMinistryGroupId?: string;
 };
 
 type GetMinistryGroupUnassignedMembersParams = {
@@ -90,50 +85,19 @@ export class MinistryGroupsApi {
   }
 
   /**
-   * 교회의 사역그룹들 불러오기
-   * @param {GetMinistryGroupsParams} params
+   * 교회의 사역그룹 전체 불러오기 (계층 없는 배열)
+   * @param {GetAllMinistryGroupsParams} params
    * @returns {Promise<AxiosResponse>}
    */
-  public getMinistryGroups = async (
-    params: GetMinistryGroupsParams
+  public getAllMinistryGroups = async (
+    params: GetAllMinistryGroupsParams
   ): Promise<AxiosResponse> => {
-    const {
-      churchId,
-      take = 30,
-      page = 1,
-      order,
-      orderDirection,
-      parentMinistryGroupId,
-    } = params;
+    const { churchId } = params;
 
-    const queryParams: Record<string, any> = Object.fromEntries(
-      Object.entries({
-        take,
-        page,
-        order,
-        orderDirection,
-        parentMinistryGroupId,
-      }).filter(
-        ([_, value]) =>
-          value !== undefined &&
-          value !== '' &&
-          !(Array.isArray(value) && value.length === 0)
-      )
-    );
-
-    const url = `${this._url}/churches/${churchId}/management/ministry-groups`;
+    const url = `${this._url}/churches/${churchId}/management/ministry-groups/all`;
 
     try {
-      return await authorizeAxios.get(url, {
-        params: queryParams,
-        paramsSerializer: (params) => {
-          return qs.stringify(params, {
-            arrayFormat: 'repeat',
-            skipNulls: true,
-            encodeValuesOnly: true,
-          });
-        },
-      });
+      return await authorizeAxios.get(url);
     } catch (serverError: any) {
       if (serverError.response) {
         const { message, error, statusCode } = serverError.response.data;

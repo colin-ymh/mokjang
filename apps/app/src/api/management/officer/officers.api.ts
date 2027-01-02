@@ -5,18 +5,8 @@ import qs from 'qs';
 import authorizeAxios from '../../authorize-axios';
 import { IS_PRODUCTION, SERVER_URL, TEST_SERVER_URL } from '@mokjang/utils';
 
-export enum OFFICER_ORDER {
-  CREATED_AT = 'createdAt',
-  UPDATED_AT = 'updatedAt',
-  NAME = 'name',
-}
-
-type GetOfficersParams = {
+type GetAllOfficersParams = {
   churchId: string;
-  take?: number;
-  page?: number;
-  order?: OFFICER_ORDER;
-  orderDirection?: ORDER_DIRECTION;
 };
 
 type CreateOfficerParams = {
@@ -67,40 +57,19 @@ export class OfficersApi {
   }
 
   /**
-   * 직분 불러오기
-   * @param {GetOfficersParams} params
+   * 교회의 직분 전체 불러오기
+   * @param {GetAllOfficersParams} params
    * @returns {Promise<AxiosResponse>}
    */
-  public getOfficers = async (
-    params: GetOfficersParams
+  public getAllOfficers = async (
+    params: GetAllOfficersParams
   ): Promise<AxiosResponse> => {
-    const { churchId, take = 5, page = 1, order, orderDirection } = params;
+    const { churchId } = params;
 
-    const queryParams: Record<string, any> = Object.fromEntries(
-      Object.entries({
-        take,
-        page,
-        order,
-        orderDirection,
-      }).filter(
-        ([_, value]) =>
-          value !== undefined && !(Array.isArray(value) && value.length === 0)
-      )
-    );
-
-    const url = `${this._url}/churches/${churchId}/management/officers`;
+    const url = `${this._url}/churches/${churchId}/management/officers/all`;
 
     try {
-      return await authorizeAxios.get(url, {
-        params: queryParams,
-        paramsSerializer: (params) => {
-          return qs.stringify(params, {
-            arrayFormat: 'repeat',
-            skipNulls: true,
-            encodeValuesOnly: true,
-          });
-        },
-      });
+      return await authorizeAxios.get(url);
     } catch (serverError: any) {
       if (serverError.response) {
         const { message, error, statusCode } = serverError.response.data;
